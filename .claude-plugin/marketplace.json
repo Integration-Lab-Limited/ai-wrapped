@@ -1,13 +1,13 @@
 {
-  "name": "claude-wrapped",
+  "name": "year-wrapped",
   "description": "Claude Wrapped: a year in review of your conversations with Claude.",
   "owner": {
     "name": "Charlotte Price"
   },
   "plugins": [
     {
-      "name": "claude-wrapped",
-      "source": "./plugins/claude-wrapped",
+      "name": "year-wrapped",
+      "source": "./plugins/year-wrapped",
       "description": "Builds a tap through HTML story of your year with Claude, from 1 January to today."
     }
   ]

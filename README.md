@@ -1,6 +1,6 @@
 # Claude Wrapped
 
-A plugin that builds a year in review of your conversations with Claude, as a tap through HTML story. It covers 1 January to today.
+A plugin, named `year-wrapped`, that builds a year in review of your conversations with Claude, as a tap through HTML story. It covers 1 January to today.
 
 This is an independent community project. It is not made or endorsed by Anthropic or Spotify.
 
@@ -28,13 +28,13 @@ Open `examples/sample-story.html` in a browser to see it with invented sample da
 In Claude Code:
 
 ```
-/plugin marketplace add OWNER/claude-wrapped
-/plugin install claude-wrapped@claude-wrapped
+/plugin marketplace add OWNER/year-wrapped
+/plugin install year-wrapped@year-wrapped
 ```
 
 Replace `OWNER` with the GitHub account that hosts this repository.
 
-In the Claude apps, add this repository as a plugin marketplace where your plan allows plugins, then install Claude Wrapped from it.
+In the Claude apps, add this repository as a plugin marketplace where your plan allows plugins, then install `year-wrapped` from it.
 
 ## Use
 
@@ -56,21 +56,21 @@ No export? Claude can build an estimate from the past chats it is able to search
 Python 3.9 or later, with no extra packages.
 
 ```bash
-cd plugins/claude-wrapped/skills/claude-wrapped
+cd plugins/year-wrapped/skills/year-wrapped
 python3 scripts/analyse_export.py ~/Downloads/export.zip --tz Pacific/Auckland --out ./wrapped-work
 # complete the judged sections in wrapped-work/wrapped.draft.json and save as wrapped.json
 python3 scripts/build_story.py ./wrapped-work/wrapped.json --out claude-wrapped.html
 ```
 
-The data format is described in `plugins/claude-wrapped/skills/claude-wrapped/references/data-schema.md`.
+The data format is described in `plugins/year-wrapped/skills/year-wrapped/references/data-schema.md`.
 
 ## Repository layout
 
 ```
 .claude-plugin/marketplace.json     marketplace listing
-plugins/claude-wrapped/             the plugin
+plugins/year-wrapped/               the plugin
   .claude-plugin/plugin.json
-  skills/claude-wrapped/
+  skills/year-wrapped/
     SKILL.md                        instructions Claude follows
     scripts/analyse_export.py       counts statistics from an export
     scripts/build_story.py          fills the story template

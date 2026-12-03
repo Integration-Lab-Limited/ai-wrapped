@@ -1,5 +1,5 @@
 ---
-name: claude-wrapped
+name: year-wrapped
 description: Builds a Claude Wrapped, a tap through HTML story of the user's year with Claude from 1 January, covering volume, rhythm, top topics, style, best interactions, top quotes and learnings. Use when the user asks for "Claude Wrapped", "my Claude Wrapped", "wrap my year with Claude", "my Claude year in review" or "Claude usage recap", or uploads a Claude data export and asks for a recap.
 ---
 
