@@ -1,0 +1,12 @@
+# Never commit personal data
+conversations.json
+users.json
+projects.json
+*.zip
+wrapped-work/
+wrapped.json
+wrapped.draft.json
+digest.json
+claude-wrapped.html
+__pycache__/
+.DS_Store

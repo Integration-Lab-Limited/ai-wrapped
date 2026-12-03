@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one 9:16 story card, each slide a flat colour block with a single
+   oversized shape and oversized numerals. Single theme by design. */
+:root {
+  --room: #0d0c22;
+  --ink: #17153b;
+  --chalk: #f6f1e7;
+  --flame: #ff5b3a;
+  --sun: #f7b500;
+  --iris: #5a31f4;
+  --mint: #bdebd3;
+  --display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--room); color: var(--chalk); font-family: var(--body); overflow: hidden; }
+.stage { height: 100%; display: grid; place-items: center; }
+.story {
+  position: relative; height: 100%; max-height: 900px; aspect-ratio: 9 / 16; max-width: 100vw;
+  container-type: inline-size; overflow: hidden; border-radius: 22px; background: var(--ink);
+}
+@media (max-width: 520px), (max-height: 560px) {
+  .story { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
+}
+.bars { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 4; pointer-events: none; }
+.bars i { flex: 1; height: 3px; border-radius: 2px; background: currentColor; opacity: .28; transition: opacity .2s; }
+.bars i.on { opacity: 1; }
+.reel {
+  height: 100%; display: flex; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; cursor: pointer;
+}
+.reel::-webkit-scrollbar { display: none; }
+
+.slide {
+  --bg: var(--ink); --fg: var(--chalk); --ac: var(--flame);
+  --soft: color-mix(in srgb, var(--fg) 14%, transparent);
+  --mute: color-mix(in srgb, var(--fg) 72%, transparent);
+  --panel: color-mix(in srgb, var(--fg) 13%, var(--bg));
+  position: relative; flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+  background: var(--bg); color: var(--fg); overflow: hidden;
+  display: flex; flex-direction: column; gap: 4cqw; padding: 13cqw 7cqw 19cqw;
+}
+.s-flame { --bg: var(--flame); --fg: var(--ink); --ac: var(--chalk); }
+.s-sun   { --bg: var(--sun);   --fg: var(--ink); --ac: var(--iris); }
+.s-chalk { --bg: var(--chalk); --fg: var(--ink); --ac: var(--iris); }
+.s-iris  { --bg: var(--iris);  --fg: var(--chalk); --ac: var(--sun); }
+.s-mint  { --bg: var(--mint);  --fg: var(--ink); --ac: var(--flame); }
+
+.slide::before { content: ""; position: absolute; background: var(--ac); opacity: .9; pointer-events: none; }
+.shape-a::before { width: 90cqw; height: 90cqw; border-radius: 50%; right: -38cqw; bottom: -30cqw; }
+.shape-b::before { width: 70cqw; height: 70cqw; border-radius: 0 0 0 100%; right: 0; top: 0; }
+.shape-c::before { width: 130cqw; height: 34cqw; border-radius: 17cqw; left: -30cqw; bottom: 9cqw; transform: rotate(-14deg); }
+.shape-d::before { width: 56cqw; height: 56cqw; border-radius: 50% 50% 0 50%; left: -16cqw; bottom: -12cqw; }
+.shape-none::before { display: none; }
+.slide > * { position: relative; }
+
+.kicker { font-size: 3.4cqw; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.head { font-family: var(--display); font-weight: 800; font-size: 10.5cqw; line-height: .98; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.head.xl { font-size: 15cqw; }
+.giant { font-family: var(--display); font-weight: 800; font-size: 34cqw; line-height: .82; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.giant.long { font-size: 24cqw; }
+.lede { font-size: 4.6cqw; line-height: 1.35; font-weight: 500; max-width: 30ch; }
+.small { font-size: 3.5cqw; line-height: 1.4; color: var(--mute); }
+.push { margin-top: auto; }
+.tag { align-self: flex-start; font-size: 3.1cqw; font-weight: 600; padding: 1.4cqw 3cqw; border-radius: 99px; background: var(--fg); color: var(--bg); }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; }
+.stat { background: var(--panel); border-radius: 4cqw; padding: 3.6cqw; display: flex; flex-direction: column; gap: 1cqw; min-width: 0; }
+.stat b { font-family: var(--display); font-weight: 800; font-size: 8.4cqw; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat span { font-size: 3.3cqw; color: var(--mute); }
+.stat.wide { grid-column: 1 / -1; }
+
+.chart { display: flex; align-items: flex-end; gap: 1.2cqw; height: 44cqw; }
+.chart .col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1.4cqw; }
+.chart .bar { width: 100%; border-radius: 1.4cqw 1.4cqw 0 0; background: var(--fg); opacity: .32; min-height: 2px; }
+.chart .col.peak .bar { background: var(--ac); opacity: 1; }
+.s-flame .chart .col.peak .bar, .s-ink .chart .col.peak .bar { background: var(--ac); }
+.chart .lab { font-size: 2.7cqw; height: 3.4cqw; color: var(--mute); white-space: nowrap; }
+
+.rank { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 3cqw; }
+.rank li { display: grid; grid-template-columns: 9cqw 1fr auto; align-items: baseline; column-gap: 2cqw; row-gap: 1.4cqw; }
+.rank .n { font-family: var(--display); font-weight: 800; font-size: 8cqw; line-height: 1; }
+.rank .t { font-family: var(--display); font-weight: 800; font-size: 5.6cqw; line-height: 1.05; overflow-wrap: anywhere; }
+.rank .v { font-size: 3.4cqw; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rank .track { grid-column: 2 / -1; height: 1.6cqw; border-radius: 1cqw; background: var(--soft); overflow: hidden; }
+.rank .track i { display: block; height: 100%; background: var(--fg); border-radius: 1cqw; }
+
+.cards { display: flex; flex-direction: column; gap: 3cqw; }
+.card { background: var(--panel); border-radius: 4cqw; padding: 3.8cqw; display: flex; flex-direction: column; gap: 1.2cqw; }
+.card .label { font-size: 2.9cqw; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.card .title { font-family: var(--display); font-weight: 800; font-size: 5.4cqw; line-height: 1.08; overflow-wrap: anywhere; }
+.card .note { font-size: 3.4cqw; line-height: 1.35; color: var(--mute); }
+.quote .title { font-size: 5.8cqw; font-weight: 500; }
+.quote .title::before { content: "\201C"; }
+.quote .title::after { content: "\201D"; }
+
+.dock { position: absolute; left: 7cqw; right: 7cqw; bottom: 5.5cqw; display: flex; align-items: center; justify-content: space-between; gap: 3cqw; z-index: 4; pointer-events: none; color: var(--chalk); }
+.dock .note { font-size: 2.9cqw; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.dock .btns { display: flex; gap: 2cqw; pointer-events: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.arrow { width: 10cqw; height: 10cqw; min-width: 40px; min-height: 40px; border-radius: 50%; border: 2px solid currentColor; background: transparent; font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.arrow:disabled { opacity: .3; cursor: default; }
+.action { align-self: flex-start; position: relative; z-index: 3; border: 0; border-radius: 99px; padding: 3cqw 5.5cqw; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 3.8cqw; }
+.actions { display: flex; gap: 2.5cqw; flex-wrap: wrap; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .slide.live .rise { animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.live .rise:nth-child(3) { animation-delay: .06s; }
+  .slide.live .rise:nth-child(4) { animation-delay: .12s; }
+  .slide.live .rise:nth-child(5) { animation-delay: .18s; }
+  @keyframes rise { from { transform: translateY(5cqw); } to { transform: none; } }
+}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="story" id="story">
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="reel" id="reel" tabindex="0" role="region" aria-label="Claude Wrapped story. Use the arrow keys to move between slides."></div>
+    <div class="dock" id="dock">
+      <span class="note" id="note"></span>
+      <span class="btns">
+        <button class="arrow" id="prev" type="button" aria-label="Previous slide">&#8592;</button>
+        <button class="arrow" id="next" type="button" aria-label="Next slide">&#8594;</button>
+      </span>
+    </div>
+  </div>
+</main>
+<script id="wrapped-data" type="application/json">__WRAPPED_DATA__</script>
+<script>
+(function () {
+  var D;
+  try { D = JSON.parse(document.getElementById('wrapped-data').textContent); } catch (e) { D = { meta: {} }; }
+  var meta = D.meta || {};
+  var MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+  function el(tag, cls, kids) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (kids != null) (Array.isArray(kids) ? kids : [kids]).forEach(function (k) {
+      if (k != null && k !== false) n.append(k.nodeType ? k : String(k));
+    });
+    return n;
+  }
+  function fmt(v) { return typeof v === 'number' ? v.toLocaleString('en-GB') : (v == null ? '' : String(v)); }
+  function num(v, tag, cls) {
+    var n = el(tag || 'span', cls, fmt(v));
+    if (typeof v === 'number' && v > 9) n.dataset.count = v;
+    return n;
+  }
+  function has(v) { return Array.isArray(v) ? v.length > 0 : (v !== null && v !== undefined && v !== '' && v !== 0); }
+  function hour(h) { var s = h < 12 ? 'am' : 'pm'; var t = h % 12 || 12; return t + ' ' + s; }
+  function stat(value, label, wide) { return el('div', 'stat' + (wide ? ' wide' : ''), [num(value, 'b'), el('span', '', label)]); }
+  function chart(values, labels, peak) {
+    var max = Math.max.apply(null, values.concat([1]));
+    return el('div', 'chart rise', values.map(function (v, i) {
+      var bar = el('div', 'bar'); bar.style.height = Math.max(1, Math.round(v / max * 100)) + '%';
+      return el('div', 'col' + (i === peak ? ' peak' : ''), [bar, el('div', 'lab', labels[i] || '')]);
+    }));
+  }
+  function card(label, title, note, extra) {
+    return el('div', 'card' + (extra ? ' ' + extra : ''), [label && el('div', 'label', label), el('div', 'title', title), note && el('div', 'note', note)]);
+  }
+
+  var slides = [];
+  function add(scheme, shape, kicker, kids) {
+    slides.push(el('section', 'slide s-' + scheme + ' shape-' + shape, [el('div', 'kicker', kicker)].concat(kids)));
+  }
+
+  // Cover
+  add('ink', 'a', 'Your year with Claude', [
+    el('h1', 'head xl rise', 'Claude Wrapped'),
+    el('div', 'giant rise', String(meta.year || '')),
+    el('p', 'lede push', [meta.name ? meta.name + '. ' : '', (meta.range_start || '1 January') + ' to ' + (meta.range_end || 'today') + '.']),
+    el('p', 'small', 'Tap or use the arrow keys to continue.')
+  ]);
+
+  var V = D.volume;
+  if (V && has(V.conversations)) {
+    add('flame', 'a', 'The volume', [
+      num(V.conversations, 'div', 'giant rise' + (String(V.conversations).length > 3 ? ' long' : '')),
+      el('p', 'lede rise', 'conversations since ' + (meta.range_start || '1 January') + '.'),
+      el('div', 'stats push', [
+        has(V.messages) && stat(V.messages, 'messages exchanged'),
+        has(V.active_days) && stat(V.active_days, 'active days'),
+        has(V.words_typed) && stat(V.words_typed, 'words you typed', true)
+      ])
+    ]);
+    if (has(V.months) && V.busiest_month) {
+      var peakM = V.months.indexOf(Math.max.apply(null, V.months));
+      add('chalk', 'none', 'Month by month', [
+        el('h2', 'head rise', V.busiest_month.label + ' was your busiest month.'),
+        el('p', 'lede rise', fmt(V.busiest_month.count) + ' conversations started.'),
+        el('div', 'push'), chart(V.months, MONTHS, peakM),
+        V.busiest_day && el('p', 'small', 'Busiest single day: ' + V.busiest_day.label + ', with ' + fmt(V.busiest_day.count) + ' messages sent.')
+      ]);
+    }
+  }
+
+  var T = D.time;
+  if (T && has(T.hours)) {
+    var labs = T.hours.map(function (_, i) { return i % 6 === 0 ? hour(i) : ''; });
+    add('iris', 'none', 'Your rhythm', [
+      el('h2', 'head rise', (T.peak_weekday || '') + 's at ' + hour(T.peak_hour || 0) + '.'),
+      el('p', 'lede rise', 'Your most active day and hour.'),
+      el('div', 'push'), chart(T.hours, labs, T.peak_hour),
+      el('div', 'stats', [
+        has(T.longest_streak) && stat(T.longest_streak, 'day streak, your longest'),
+        T.latest_night && stat(T.latest_night.time, 'latest night, ' + T.latest_night.date)
+      ])
+    ]);
+  }
+
+  if (has(D.topics)) {
+    var top = D.topics.slice(0, 5);
+    var maxShare = Math.max.apply(null, top.map(function (t) { return t.share || 0; }).concat([1]));
+    add('sun', 'none', 'Top topics', [
+      el('h2', 'head rise', 'What you talked about most.'),
+      el('ol', 'rank rise', top.map(function (t, i) {
+        var fill = el('i'); fill.style.width = Math.round((t.share || 0) / maxShare * 100) + '%';
+        return el('li', '', [el('span', 'n', i + 1), el('span', 't', t.label), el('span', 'v', has(t.share) ? t.share + '%' : ''), el('span', 'track', fill)]);
+      })),
+      D.breakout && el('div', 'push'),
+      D.breakout && card('Breakout topic', D.breakout.label, D.breakout.note)
+    ]);
+  }
+
+  var K = D.tools;
+  if (K && (has(K.skills) || has(K.outputs))) {
+    add('mint', 'd', 'Tools and outputs', [
+      el('h2', 'head rise', 'What you reached for, and what you made.'),
+      el('div', 'stats rise', (K.outputs || []).slice(0, 4).map(function (o) { return stat(o.count, o.label); })),
+      has(K.skills) && el('div', 'cards rise', [card('Most used tools', K.skills.slice(0, 3).map(function (s) { return s.name; }).join(', '),
+        K.skills.slice(0, 3).map(function (s) { return fmt(s.count) + ' uses'; }).join(', '))])
+    ]);
+  }
+
+  var S = D.style;
+  if (S && (has(S.opening_words) || has(S.please) || has(S.thanks))) {
+    var open = (S.opening_words || [])[0];
+    add('ink', 'c', 'Your style', [
+      open && el('h2', 'head rise', 'You opened with “' + open.word + '” ' + fmt(open.count) + ' times.'),
+      has(S.repeated_instruction) && card('Most repeated instruction', S.repeated_instruction, null, 'quote rise'),
+      el('div', 'stats push', [
+        has(S.please) && stat(S.please, 'times you said please'),
+        has(S.thanks) && stat(S.thanks, 'times you said thanks'),
+        has(S.corrections) && stat(S.corrections, 'times you corrected Claude, roughly', true)
+      ])
+    ]);
+  }
+
+  var A = D.archetype;
+  if (A && has(A.name)) {
+    add('flame', 'a', 'Your Claude persona', [
+      el('h2', 'head xl rise', A.name),
+      el('p', 'lede rise', A.description || ''),
+      has(A.top_genre) && el('div', 'push'),
+      has(A.top_genre) && el('span', 'tag', 'Top request type: ' + A.top_genre)
+    ]);
+  }
+
+  if (has(D.best)) add('chalk', 'none', 'Best interactions', [
+    el('h2', 'head rise', 'The awards.'),
+    el('div', 'cards rise', D.best.slice(0, 4).map(function (b) { return card(b.award, b.title, b.note); }))
+  ]);
+
+  if (has(D.quotes)) add('iris', 'a', 'Top quotes', [
+    el('div', 'cards rise', D.quotes.slice(0, 3).map(function (q) {
+      return card(q.who || 'You', q.text, q.context, 'quote');
+    }))
+  ]);
+
+  if (has(D.learnings)) add('mint', 'none', 'Best learnings', [
+    el('h2', 'head rise', 'What stuck.'),
+    el('div', 'cards rise', D.learnings.slice(0, 4).map(function (l) { return card(l.label, l.title, l.note); }))
+  ]);
+
+  var X = D.extremes;
+  if (X && (X.first_chat || X.longest_chat)) add('sun', 'none', 'Firsts and extremes', [
+    el('div', 'cards rise', [
+      X.first_chat && card('First chat of the year', X.first_chat.title, X.first_chat.date),
+      X.longest_chat && card('Longest chat', X.longest_chat.title, fmt(X.longest_chat.messages) + ' messages'),
+      has(X.shortest_question) && card('Shortest question', X.shortest_question, null, 'quote'),
+      has(X.longest_message_words) && card('Longest message', fmt(X.longest_message_words) + ' words', 'in a single message from you')
+    ])
+  ]);
+
+  // Closing
+  var lines = ['Claude Wrapped ' + (meta.year || '')];
+  if (V && has(V.conversations)) lines.push(fmt(V.conversations) + ' conversations');
+  if (V && has(V.active_days)) lines.push(fmt(V.active_days) + ' active days');
+  if (has(D.topics)) lines.push('Top topic: ' + D.topics[0].label);
+  if (A && has(A.name)) lines.push('Persona: ' + A.name);
+  var copy = el('button', 'action', 'Copy summary'); copy.type = 'button';
+  var replay = el('button', 'action', 'Replay'); replay.type = 'button';
+  add('ink', 'a', 'That is a wrap', [
+    el('h2', 'head xl rise', (D.closing && D.closing.line) || 'See you next year.'),
+    el('div', 'stats rise', [
+      V && has(V.conversations) && stat(V.conversations, 'conversations'),
+      V && has(V.active_days) && stat(V.active_days, 'active days'),
+      has(D.topics) && stat(D.topics[0].label, 'top topic', true)
+    ]),
+    el('div', 'push'),
+    el('div', 'actions', [copy, replay])
+  ]);
+
+  // Mount and navigate
+  var reel = document.getElementById('reel'), bars = document.getElementById('bars');
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  var dock = document.getElementById('dock'), story = document.getElementById('story');
+  slides.forEach(function (s) { reel.append(s); bars.append(el('i')); });
+  document.getElementById('note').textContent = meta.sample ? 'Sample data' : (meta.estimated ? 'Estimated from a sample of chats' : '');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var current = -1;
+
+  function countUp(node) {
+    var target = Number(node.dataset.count), t0 = performance.now(), ms = 900;
+    (function tick(now) {
+      var p = Math.min(1, (now - t0) / ms), eased = 1 - Math.pow(1 - p, 3);
+      node.textContent = fmt(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  function setActive(i) {
+    if (i === current || i < 0 || i >= slides.length) return;
+    current = i;
+    slides.forEach(function (s, n) { s.classList.toggle('live', n === i); });
+    Array.prototype.forEach.call(bars.children, function (b, n) { b.classList.toggle('on', n <= i); });
+    var fg = getComputedStyle(slides[i]).getPropertyValue('--fg');
+    bars.style.color = fg; dock.style.color = fg;
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    if (!calm) slides[i].querySelectorAll('[data-count]').forEach(countUp);
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    reel.scrollTo({ left: i * reel.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+  }
+  var queued = false;
+  reel.addEventListener('scroll', function () {
+    if (queued) return; queued = true;
+    requestAnimationFrame(function () { queued = false; setActive(Math.round(reel.scrollLeft / reel.clientWidth)); });
+  });
+  reel.addEventListener('click', function (e) {
+    if (e.target.closest('button, a')) return;
+    var box = reel.getBoundingClientRect();
+    go(current + ((e.clientX - box.left) < box.width * 0.3 ? -1 : 1));
+  });
+  prev.addEventListener('click', function () { go(current - 1); });
+  next.addEventListener('click', function () { go(current + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+  });
+  window.addEventListener('resize', function () { reel.scrollTo({ left: current * reel.clientWidth }); });
+  replay.addEventListener('click', function () { go(0); });
+  copy.addEventListener('click', function () {
+    var text = lines.join('\n');
+    var done = function () { copy.textContent = 'Copied'; };
+    var fail = function () { copy.textContent = 'Copy not available'; };
+    try { navigator.clipboard.writeText(text).then(done, fail); } catch (err) { fail(); }
+  });
+  setActive(0);
+})();
+</script>
+</body>
+</html>

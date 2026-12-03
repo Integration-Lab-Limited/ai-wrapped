@@ -1,0 +1,11 @@
+{
+  "name": "claude-wrapped",
+  "owner": { "name": "Charlotte Price" },
+  "plugins": [
+    {
+      "name": "claude-wrapped",
+      "source": "./plugins/claude-wrapped",
+      "description": "Builds a tap through HTML story of your year with Claude, from 1 January to today."
+    }
+  ]
+}

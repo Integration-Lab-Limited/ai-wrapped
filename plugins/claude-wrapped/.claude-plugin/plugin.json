@@ -1,0 +1,8 @@
+{
+  "name": "claude-wrapped",
+  "version": "0.1.0",
+  "description": "Builds a tap through HTML story of your year with Claude, from 1 January to today.",
+  "author": { "name": "Charlotte Price" },
+  "license": "MIT",
+  "keywords": ["wrapped", "year in review", "usage", "recap"]
+}
