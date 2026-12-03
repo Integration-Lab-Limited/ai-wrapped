@@ -67,11 +67,11 @@ One entry per AI tool, largest first: `{ "name": "Claude", "conversations": 912,
 
 ## best, quotes, learnings
 
-`best`: up to 4 of `{ "award": "Biggest win", "title": "...", "note": "..." }`.
+`best`: up to 3 of `{ "award": "Biggest win", "title": "...", "note": "..." }`.
 
 `quotes`: up to 3 of `{ "who": "You", "text": "...", "context": "14 October" }`. Verbatim, under 160 characters.
 
-`learnings`: up to 4 of `{ "label": "Skill of the year", "title": "...", "note": "..." }`.
+`learnings`: up to 3 of `{ "label": "Skill of the year", "title": "...", "note": "..." }`.
 
 ## funniest and biggest_learning
 

@@ -8,29 +8,28 @@ This is an independent project. It is not made or endorsed by Anthropic, OpenAI,
 
 ## What you get
 
-A single HTML file with up to 18 slides:
+A single HTML file with up to 17 slides, each with its own animated picture:
 
-- Volume: conversations, messages, words typed and active days
-- The split between your AI tools
-- Month by month, with your busiest month and day
-- Your rhythm: peak day and hour, longest streak and latest night
-- Top topics and a breakout topic
-- Unique outputs built, by kind
-- Your style: opening words, please and thanks, and your most repeated instruction
+- Volume: your conversation total, with the other counts arriving as chat bubbles
+- Your AI tools on a podium
+- The year as 12 calendar pages, with your busiest month marked
+- Your most active hour on a 24 hour clock face
+- Top topics as files in a cabinet drawer
+- Unique outputs built, with particles that settle into the shape of each kind
+- Your style as a message thread: your opener, your most repeated instruction, please and thanks
 - Your AI persona
-- Best interactions, as awards
-- Top quotes
-- Funniest interaction
-- Lessons from the year
-- Your biggest learning across the year
-- Firsts and extremes
+- Best interactions, each on a medal
+- Top quotes, typed out
+- Funniest interaction, as a message that gets a laugh
+- Your biggest learning and the skills you unlocked, in the manner of a game
+- Firsts and extremes on a timeline, with comparison bars
 - Repeated work worth turning into a system
 - A closing summary you can copy
 - An invitation from Integration Lab Services
 
-Every slide has a Save image button. It produces a 1080 by 1920 PNG, the size used by Instagram, Facebook and LinkedIn stories, with the Integration Lab mark in the footer.
+Between slides, particles gather into a turning orb and burst into the next slide. People who have reduced motion switched on see every slide at rest.
 
-The slides are animated: headings rise word by word, headline numbers roll into place like an odometer, rankings sort themselves, and the blue and black slides tile in square by square. People who have reduced motion switched on see every slide at rest.
+Every slide has a share button, like the share icon on an iPhone. One tap opens the system share sheet with the slide as a 1080 by 1920 PNG, the size used by Instagram, Facebook and LinkedIn stories, with the Integration Lab mark in the footer.
 
 Open `examples/sample-story.html` in a browser to see it with invented sample data.
 
