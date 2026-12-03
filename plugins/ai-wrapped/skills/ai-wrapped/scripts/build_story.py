@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the Claude Wrapped HTML story from a wrapped.json data file.
+"""Build the AI Wrapped HTML story from a wrapped.json data file.
 
 Usage:
-  python3 build_story.py wrapped.json --out claude-wrapped.html
+  python3 build_story.py wrapped.json --out ai-wrapped.html
 """
 import argparse
 import json
@@ -17,7 +17,7 @@ TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("data", help="path to wrapped.json")
-    parser.add_argument("--out", default="claude-wrapped.html", help="output HTML file")
+    parser.add_argument("--out", default="ai-wrapped.html", help="output HTML file")
     parser.add_argument("--template", default=TEMPLATE, help="story template to fill")
     args = parser.parse_args()
 
