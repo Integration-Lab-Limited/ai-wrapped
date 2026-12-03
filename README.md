@@ -27,7 +27,7 @@ A single HTML file with up to 17 slides, each with its own animated picture:
 - A closing summary you can copy
 - An invitation from Integration Lab Services
 
-One school of particles runs through the whole story. Between slides it pulls into a turning orb, opens into an icon for the slide it arrives at, such as a speech bubble, a podium, a clock or a trophy, and then settles beside the controls. People who have reduced motion switched on see every slide at rest.
+The story is built around one school of 2,600 pixels. Between slides the pixels pull into a turning orb, then pour out to draw the slide they arrive at: the numbers, the podium, the calendar bars, the clock, the files, the medals. The page supplies the words and the layout, and the pixels supply the pictures. People who have reduced motion switched on see every slide at rest.
 
 Every slide has a share button, like the share icon on an iPhone. One tap opens the system share sheet with the slide as a 1080 by 1920 PNG, the size used by Instagram, Facebook and LinkedIn stories, with the Integration Lab mark in the footer.
 
