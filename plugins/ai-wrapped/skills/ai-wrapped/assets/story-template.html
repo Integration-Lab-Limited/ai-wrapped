@@ -144,6 +144,12 @@ a.action { display: inline-block; text-decoration: none; }
 .anim .slide .mon { background: transparent; }
 .stage { flex: 1 1 0; min-height: 0; max-height: calc(50 * var(--u)); display: grid; place-items: center; }
 .stage svg { display: block; height: 100%; max-height: calc(44 * var(--u)); aspect-ratio: 1; max-width: 100%; }
+.stage.none svg { display: none; }
+.turn { display: none; }
+/* A phone on its side is too short for the story, so it asks to be turned upright. */
+@media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) {
+  .story > .turn { display: grid; place-items: center; position: absolute; inset: 0; z-index: 9; margin: 0; padding: 24px; background: var(--black); color: var(--white); font-family: var(--display); font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; text-align: center; }
+}
 .stage.fixed { flex: none; height: calc(30 * var(--u)); min-height: 0; }
 .tight .body { gap: calc(4 * var(--u)); }
 
@@ -354,6 +360,7 @@ a.action { display: inline-block; text-decoration: none; }
 <main class="stage">
   <div class="story" id="story">
     <div class="bars" id="bars" aria-hidden="true"></div>
+    <p class="turn">Turn your phone upright to see your AI Wrapped.</p>
     <div class="reel" id="reel" tabindex="0" role="region" aria-label="AI Wrapped story. Use the arrow keys to move between slides."></div>
     <canvas id="fx" aria-hidden="true"></canvas>
     <div class="dock" id="dock">
@@ -1009,7 +1016,7 @@ a.action { display: inline-block; text-decoration: none; }
     var origin = slide.getBoundingClientRect(), step = school.step, found = [];
     school.cycle = null;
     slide.querySelectorAll('[data-px]').forEach(function (n, order, every) {
-      var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
+      var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || n.closest('.stage.none')) return;
       // Parts leave the orb in quick succession, and all are in place before the slide's words appear.
       var delay = order / every.length * .22, x0 = r.left - origin.left, y0 = r.top - origin.top;
       if (n._cycle) {
@@ -1038,8 +1045,14 @@ a.action { display: inline-block; text-decoration: none; }
     });
     return found;
   }
+  // A picture that shares the slide with words gives up its room first. Under 48px it would be a smudge, so it is left out.
+  function room(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.stage'), function (n) { if (n.closest('.slide')) n.classList.toggle('none', n.clientHeight < 48); });
+  }
+  room(document);
   function gather(slide, keep) {
     if (calm || !fx.getContext) return;
+    room(slide);
     fit();
     if (!school.parts.length) for (var i = 0; i < COUNT; i++) {
       school.parts.push({ x: Math.random() * school.w, y: Math.random() * school.h, vx: 0, vy: 0, k: .05 + Math.random() * .075, d: .7 + Math.random() * .1, ph: Math.random() * 6.283, t: null });
@@ -1047,7 +1060,8 @@ a.action { display: inline-block; text-decoration: none; }
     school.slide = slide; school.step = school.base;
     var targets = collect(slide);
     if (targets.length > COUNT) { school.step = school.base * Math.sqrt(targets.length / COUNT) * 1.04; targets = collect(slide); }
-    if (!targets.length) targets = [{ x: school.w / 2, y: school.h * .42, c: 0, d: 0 }];
+    // With no picture to draw, the pixels leave by the top edge instead of resting on the words.
+    if (!targets.length) targets = [{ x: school.w / 2, y: -school.h * .1, c: 0, d: 0 }];
     for (var j = targets.length - 1; j > 0; j--) { var swap = Math.floor(Math.random() * (j + 1)), hold = targets[j]; targets[j] = targets[swap]; targets[swap] = hold; }
     school.parts.forEach(function (o, n) { o.t = targets[n % targets.length]; });
     school.colours = slide.classList.contains('dark') ? ['#FFFFFF', '#78D6FA'] : slide.classList.contains('field') ? ['#0F0F0F', '#FFFFFF'] : ['#0F0F0F', '#78D6FA'];
@@ -1084,7 +1098,7 @@ a.action { display: inline-block; text-decoration: none; }
       }
     }
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (school.slide) gather(school.slide, true); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { room(document); if (school.slide) gather(school.slide, true); });
   // Chat bubbles arrive one at a time, at the moments worked out when the story was built. Grey ones show typing dots first.
   function thread(s, token) {
     s.querySelectorAll('.thread .msg').forEach(function (m) {
@@ -1164,7 +1178,7 @@ a.action { display: inline-block; text-decoration: none; }
     if (e.key === 'ArrowRight' || (e.key === ' ' && !e.target.closest('button, a'))) { e.preventDefault(); go(current + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
   });
-  window.addEventListener('resize', function () { reel.scrollTo({ left: current * reel.clientWidth }); if (school.running && fit() && school.slide) gather(school.slide, true); });
+  window.addEventListener('resize', function () { room(document); reel.scrollTo({ left: current * reel.clientWidth }); if (school.running && fit() && school.slide) gather(school.slide, true); });
   replay.addEventListener('click', function () { go(0); });
   copy.addEventListener('click', function () {
     var done = function () { copy.textContent = 'Copied'; };
@@ -1190,6 +1204,7 @@ a.action { display: inline-block; text-decoration: none; }
     var tag = 'AI Wrapped ' + (meta.year || '') + (meta.sample ? ', sample data' : meta.estimated ? ', estimate' : '');
     clone.append(el('div', 'sharefoot', [lockup(), el('span', '', tag)]));
     document.body.append(host);
+    room(clone);
 
     var canvas = document.createElement('canvas'); canvas.width = W * K; canvas.height = H * K;
     var g = canvas.getContext('2d'); g.scale(K, K);

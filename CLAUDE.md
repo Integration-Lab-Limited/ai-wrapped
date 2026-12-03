@@ -23,6 +23,7 @@ plugins/ai-wrapped/skills/ai-wrapped/
 examples/sample-wrapped.json             invented sample data
 examples/sample-story.html               the sample built into a story (rebuild after template changes)
 dev/                                     test fixtures and the story checker, not part of the plugin
+plugins/ai-wrapped/.claude-plugin/icon.png   plugin icon, the Integration Lab mark drawn from the template's own paths
 ```
 
 ## How it works
@@ -61,7 +62,7 @@ claude plugin validate . && claude plugin validate plugins/ai-wrapped
 - `dev/fixtures/` holds invented exports shaped like each tool's real export (Claude zip, ChatGPT, Gemini Takeout, Grok, and 3 Perplexity shapes). With `--year 2026 --until 2026-11-30` the analyser should report 340 conversations and 2,396 messages across 5 tools. The fixtures hold messages dated up to 9 December 2026, so without `--until` the totals depend on the day the command is run.
 - `dev/check_story.py` opens the story at 3 screen sizes and reports page errors, slides whose content overflows once settled, and whether the share button produces a 1080 by 1920 PNG. It writes contact sheets to `/tmp/story-check`. Look at them: a clean report does not mean the slides look right.
 
-Short screens: below 620px high the template trims the fixed space above the words and around the dock, so every slide fits at 360 by 560 and 320 by 568. Saved images keep the full spacing. On those screens the gear picture on the opportunities slide shrinks to a dot, because the words take the room. Landscape phones still scroll.
+Short screens: below 620px high the template trims the fixed space above the words and around the dock, so every slide fits at 360 by 560 and 320 by 568. Saved images keep the full spacing. A picture left with less than 48px of room is hidden (`room()` in the template), which removes the gear on the opportunities slide at those sizes, and its pixels leave by the top edge. A phone held on its side shows a note asking for it to be turned upright, because the story is built for portrait.
 
 ## What has and has not been verified
 
