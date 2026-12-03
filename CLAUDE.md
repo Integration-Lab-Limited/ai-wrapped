@@ -52,16 +52,16 @@ There is no test suite. Use the helpers in `dev/`:
 
 ```bash
 S=plugins/ai-wrapped/skills/ai-wrapped/scripts
-python3 $S/analyse_exports.py dev/fixtures/* --tz Pacific/Auckland --out /tmp/work
+python3 $S/analyse_exports.py dev/fixtures/* --tz Pacific/Auckland --year 2026 --until 2026-11-30 --out /tmp/work
 python3 $S/build_story.py examples/sample-wrapped.json --out examples/sample-story.html
 python3 dev/check_story.py examples/sample-story.html   # needs playwright, pillow and a Chrome binary
 claude plugin validate . && claude plugin validate plugins/ai-wrapped
 ```
 
-- `dev/fixtures/` holds invented exports shaped like each tool's real export (Claude zip, ChatGPT, Gemini Takeout, Grok, and 3 Perplexity shapes). The analyser should report 345 conversations and 2,429 messages across 5 tools.
+- `dev/fixtures/` holds invented exports shaped like each tool's real export (Claude zip, ChatGPT, Gemini Takeout, Grok, and 3 Perplexity shapes). With `--year 2026 --until 2026-11-30` the analyser should report 340 conversations and 2,396 messages across 5 tools. The fixtures hold messages dated up to 9 December 2026, so without `--until` the totals depend on the day the command is run.
 - `dev/check_story.py` opens the story at 3 screen sizes and reports page errors, slides whose content overflows once settled, and whether the share button produces a 1080 by 1920 PNG. It writes contact sheets to `/tmp/story-check`. Look at them: a clean report does not mean the slides look right.
 
-Known issue: at 360 by 560 (a very short screen) slides 5, 6 and 13 overflow by 18px. The slide body scrolls, so nothing is lost, but it should fit.
+Short screens: below 620px high the template trims the fixed space above the words and around the dock, so every slide fits at 360 by 560 and 320 by 568. Saved images keep the full spacing. On those screens the gear picture on the opportunities slide shrinks to a dot, because the words take the room. Landscape phones still scroll.
 
 ## What has and has not been verified
 

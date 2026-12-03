@@ -53,6 +53,13 @@ body { background: var(--black); color: var(--black); font-family: var(--text); 
   flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
   display: flex; flex-direction: column; gap: calc(5.5 * var(--u)); padding: 48px calc(6.2 * var(--u)) 0;
 }
+/* Very short screens: trim the fixed space above the words and around the dock so every slide fits. Saved images keep the full spacing. */
+@media (max-height: 620px) {
+  .story:not(.shot) .slide { padding-bottom: 72px; }
+  .story:not(.shot) .body { padding-top: 32px; }
+  .story:not(.shot) .tight .body { gap: calc(3 * var(--u)); }
+  .story:not(.shot) .dock { bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+}
 .slide.field { --bg: var(--signal); --dim: var(--black); --rule: var(--black); }
 .slide.dark { --bg: var(--black); --fg: var(--white); --dim: var(--ash); --rule: #3a3a37; --strong: var(--white); }
 .slide > * { position: relative; }

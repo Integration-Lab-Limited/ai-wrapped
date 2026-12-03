@@ -354,6 +354,7 @@ def main():
     parser.add_argument("--tz", default="UTC", help="IANA time zone, e.g. Pacific/Auckland")
     parser.add_argument("--year", type=int, default=None, help="year to wrap (default: current)")
     parser.add_argument("--name", default=None, help="display name for the cover")
+    parser.add_argument("--until", default=None, help="last day to count, as YYYY-MM-DD (default: today)")
     parser.add_argument("--out", default=".", help="output folder")
     args = parser.parse_args()
 
@@ -362,6 +363,14 @@ def main():
     year = args.year or now.year
     start = dt.datetime(year, 1, 1, tzinfo=tz)
     end = min(now, dt.datetime(year, 12, 31, 23, 59, 59, tzinfo=tz))
+    if args.until:
+        try:
+            last = dt.date.fromisoformat(args.until)
+        except ValueError:
+            sys.exit("--until must be a date written as YYYY-MM-DD.")
+        end = min(end, dt.datetime(last.year, last.month, last.day, 23, 59, 59, tzinfo=tz))
+        if end < start:
+            sys.exit(f"--until must be a date in {year}.")
 
     conversations, name = [], args.name
     for spec in args.exports:

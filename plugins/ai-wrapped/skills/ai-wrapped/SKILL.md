@@ -47,7 +47,7 @@ Run the analyser once with every export. It needs only the Python standard libra
 python3 scripts/analyse_exports.py <export> [<export> ...] --tz <IANA time zone> --out ./wrapped-work
 ```
 
-Optional flags: `--year 2026`, `--name "Display Name"`. Prefix a path with `Name=` to set the tool name, for example `Copilot=copilot.json`.
+Optional flags: `--year 2026`, `--until 2026-06-30` to stop counting after that day, `--name "Display Name"`. Prefix a path with `Name=` to set the tool name, for example `Copilot=copilot.json`.
 
 It prints the count for each tool and writes 2 files:
 
