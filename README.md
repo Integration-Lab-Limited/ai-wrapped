@@ -18,16 +18,16 @@ A single HTML file with up to 17 slides, each with its own animated picture:
 - Unique outputs built, with particles that settle into the shape of each kind
 - Your style as a message thread: your opener, your most repeated instruction, please and thanks
 - Your AI persona
-- Best interactions, each on a medal
+- Best interactions, each with a medal, under a trophy
 - Top quotes, typed out
 - Funniest interaction, as a message that gets a laugh
+- Firsts and extremes: a timeline, a comparison bar and a grid of squares
 - Your biggest learning and the skills you unlocked, in the manner of a game
-- Firsts and extremes on a timeline, with comparison bars
 - Repeated work worth turning into a system
 - A closing summary you can copy
 - An invitation from Integration Lab Services
 
-The story is built around one school of 2,600 pixels. Between slides the pixels pull into a turning orb, then pour out to draw the slide they arrive at: the numbers, the podium, the calendar bars, the clock, the files, the medals. The page supplies the words and the layout, and the pixels supply the pictures. People who have reduced motion switched on see every slide at rest.
+The story is built around one school of 4,200 pixels. Between slides the pixels pull into a turning orb, then pour out to draw the slide they arrive at: the numbers, the podium, the calendar bars, the clock, the files, the medals. The page supplies the words and the layout, and the pixels supply the pictures. People who have reduced motion switched on see every slide at rest.
 
 Every slide has a share button, like the share icon on an iPhone. One tap opens the system share sheet with the slide as a 1080 by 1920 PNG, the size used by Instagram, Facebook and LinkedIn stories, with the Integration Lab mark in the footer.
 

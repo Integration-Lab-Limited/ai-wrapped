@@ -235,6 +235,11 @@ a.action { display: inline-block; text-decoration: none; }
 .vrow { display: flex; align-items: center; gap: calc(2.4 * var(--u)); font-size: max(14px, calc(3.5 * var(--u))); line-height: 1.2; white-space: nowrap; }
 .vrow i { display: block; flex: none; height: calc(5.4 * var(--u)); min-width: 3px; background: var(--ash); transform-origin: left; }
 .vrow.long i { background: var(--signal); border: 1px solid var(--black); }
+.waffle { display: flex; flex-wrap: wrap; gap: calc(.9 * var(--u)); }
+.waffle i { display: block; width: calc(2.8 * var(--u)); height: calc(2.8 * var(--u)); background: var(--ash); }
+.waffle i:first-child { background: var(--signal); }
+.anim .slide .waffle i { visibility: hidden; }
+.versus .k span { color: var(--fg); font-weight: 500; }
 .vrow b { font-family: var(--display); font-weight: 500; font-size: calc(5.2 * var(--u)); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
 /* Motion. Every slide is complete at rest. With motion allowed, a slide plays once each time it comes into view:
@@ -693,13 +698,10 @@ a.action { display: inline-block; text-decoration: none; }
 
   // Awards, each on a medal.
   function medal(first) {
-    var star = [];
-    for (var i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 4.4 : 10; star.push((30 + Math.cos(a) * r).toFixed(1) + ',' + (52 + Math.sin(a) * r).toFixed(1)); }
     return el('div', 'medal', sv('svg', { viewBox: '0 0 60 78', 'aria-hidden': 'true' }, [
-      sv('polygon', { points: '12,0 27,0 37,36 22,36', fill: '#0F0F0F' }), sv('polygon', { points: '48,0 33,0 23,36 38,36', fill: '#5E5E58' }),
-      sv('circle', { cx: 30, cy: 52, r: 23, fill: first ? '#78D6FA' : '#FFFFFF', stroke: '#0F0F0F', 'stroke-width': 2 }),
-      sv('circle', { cx: 30, cy: 52, r: 17, fill: 'none', stroke: '#0F0F0F', 'stroke-width': 1 }),
-      sv('polygon', { points: star.join(' '), fill: '#0F0F0F' })
+      sv('path', { d: 'M15 1H45M15 1L24 36M45 1L36 36', fill: 'none', stroke: '#0F0F0F', 'stroke-width': 2 }),
+      sv('circle', { cx: 30, cy: 55, r: 20, fill: 'none', stroke: '#0F0F0F', 'stroke-width': 2 }),
+      first && sv('circle', { cx: 30, cy: 55, r: 11, fill: 'none', stroke: '#78D6FA', 'stroke-width': 3.5 })
     ]));
   }
   if (has(D.best)) add('icon-trophy ', [
@@ -729,18 +731,6 @@ a.action { display: inline-block; text-decoration: none; }
     ])
   ]);
 
-  // Learning: the biggest lesson of the year, then the skills unlocked along the way.
-  var L = D.biggest_learning, lessons = (D.learnings || []).slice(0, 3);
-  if ((L && has(L.title)) || has(lessons)) add('icon-bolt dark tiled tight', [
-    L && has(L.title) && el('div', 'toast', 'Biggest learning of ' + (meta.year || 'the year')),
-    L && has(L.title) ? el('h2', '', L.title) : el('h2', '', count(lessons.length, 'skill', 'skills') + ' unlocked this year.'),
-    L && has(L.note) && el('p', 'small', L.note),
-    has(lessons) && stage('bolt'),
-    has(lessons) && el('div', 'skills', lessons.map(function (l) {
-      return el('div', 'skill', [el('span', 'k', l.label), el('span', 'tag', 'Unlocked'), el('div', 't', l.title), el('div', 'xp', el('i'))]);
-    }))
-  ]);
-
   // Firsts and extremes as a timeline and comparison bars.
   var X = D.extremes;
   if (X && (X.first_chat || X.longest_chat)) {
@@ -758,19 +748,36 @@ a.action { display: inline-block; text-decoration: none; }
     };
     var typicalChat = V && has(V.messages) && has(V.conversations) ? Math.round(V.messages / V.conversations) : 0;
     var typicalMsg = V && has(V.words_typed) && has(V.messages_sent) ? Math.round(V.words_typed / V.messages_sent) : 0;
+    var times = typicalMsg && has(X.longest_message_words) ? Math.round(X.longest_message_words / typicalMsg) : 0;
     add('icon-chart tight', [
-      X.first_chat && el('h2', '', 'Your first chat of the year was on ' + X.first_chat.date + '.'),
+      X.first_chat && el('h2', '', 'Your year began with \u201C' + X.first_chat.title + '\u201D.'),
       has(marks) && el('div', 'timeline', [el('div', 'axisline'), el('div', 'ticks', MONTHNAMES.map(function (m) { return el('span', '', m.charAt(0).toUpperCase()); }))].concat(marks.map(function (m, i) {
         var pin = el('div', 'pin' + (i % 2 ? ' low' : '') + (m.at > .6 ? ' flip' : ''), [el('span', '', m.text), el('i')]);
         pin.style.left = (m.at * 100).toFixed(2) + '%';
         return pin;
       }))),
       X.longest_chat && versus('Longest chat: ' + X.longest_chat.title, X.longest_chat.messages, 'messages', typicalChat, 'Typical chat'),
-      versus('Longest message you sent', X.longest_message_words, 'words', typicalMsg, 'Typical message'),
+      has(X.longest_message_words) && el('div', 'versus', [
+        el('div', 'k', ['Longest message: ', num(X.longest_message_words), ' words']),
+        times > 1 && el('div', 'waffle', Array.apply(null, Array(Math.min(times, 120))).map(function () { return el('i'); })),
+        times > 1 && el('div', 'k', (times > 120 ? 'More than 120' : times) + ' times your typical message. Each square is 1 typical message.')
+      ]),
       has(X.shortest_question) && el('div', 'push'),
       has(X.shortest_question) && el('div', 'thread', [msg('out', X.shortest_question, 'Your shortest question', { big: true })])
     ]);
   }
+
+  // Learning: the biggest lesson of the year, then the skills unlocked along the way.
+  var L = D.biggest_learning, lessons = (D.learnings || []).slice(0, 3);
+  if ((L && has(L.title)) || has(lessons)) add('icon-bolt dark tiled tight', [
+    L && has(L.title) && el('div', 'toast', 'Biggest learning of ' + (meta.year || 'the year')),
+    L && has(L.title) ? el('h2', '', L.title) : el('h2', '', count(lessons.length, 'skill', 'skills') + ' unlocked this year.'),
+    L && has(L.note) && el('p', 'small', L.note),
+    has(lessons) && stage('bolt'),
+    has(lessons) && el('div', 'skills', lessons.map(function (l) {
+      return el('div', 'skill', [el('span', 'k', l.label), el('span', 'tag', 'Unlocked'), el('div', 't', l.title), el('div', 'xp', el('i'))]);
+    }))
+  ]);
 
   if (has(D.opportunities)) add('icon-gear ', [
     el('h2', '', count(D.opportunities.slice(0, 3).length, 'thing', 'things') + ' worth turning into a system.'),
@@ -855,6 +862,7 @@ a.action { display: inline-block; text-decoration: none; }
     tag('.versus .k', 'fade', function (i) { return 1300 + i * 300; });
     tag('.vrow', 'fade', function (i) { return 1400 + i * 150; });
     tag('.vrow i', 'drawx', function (i) { return 1450 + i * 150; });
+    tag('.waffle', 'fade', function () { return 1500; });
     tag('.clock .lab', 'fade', function () { return 300; });
     s.querySelectorAll('.clock .hb').forEach(function (node) { node.style.animationDelay = (base + parseFloat(node.style.getPropertyValue('--d'))) + 'ms'; });
     // When each chat bubble arrives, so the text and its pixel outline keep time.
@@ -870,7 +878,7 @@ a.action { display: inline-block; text-decoration: none; }
     [['.device', 'mark'], ['.giant', 'text'], ['.msg.in .bubble', 'bubble'], ['.msg.out .bubble', 'bubble', 'a'], ['.podium', 'base'], ['.p2 .block, .p3 .block', 'frame'], ['.p1 .block', 'fill', 'a'],
       ['.mon .fill', 'fill'], ['.mon.peak .fill', 'fill', 'a'], ['.clock svg', 'clock'], ['.folder .tab, .folder .face', 'frame'], ['.folder.first .tab, .folder.first .face', 'fill', 'a'],
       ['.drawer, .drawer i', 'frame'], ['.medal', 'medal'], ['.award:first-child .medal', 'medal', 'a'], ['.xp', 'base'], ['.xp i', 'fill', 'a'], ['.axisline', 'fill'], ['.ticks span', 'tick'], ['.pin', 'pin'],
-      ['.vrow i', 'fill'], ['.vrow.long i', 'fill', 'a'], ['.stage', 'icon']].forEach(function (rule) {
+      ['.vrow i', 'fill'], ['.vrow.long i', 'fill', 'a'], ['.waffle', 'cells'], ['.stage', 'icon']].forEach(function (rule) {
       s.querySelectorAll(rule[0]).forEach(function (node) {
         node.dataset.px = rule[1];
         if (rule[2]) node.dataset.pxc = rule[2]; else delete node.dataset.pxc;
@@ -938,15 +946,15 @@ a.action { display: inline-block; text-decoration: none; }
   var story = document.getElementById('story'), fx = document.getElementById('fx');
   function ease(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
   // ---------- the pixel school ----------
-  // 2,600 pixels live for the whole story. Between slides they pull into a turning orb, then pour out
+  // 4,200 pixels live for the whole story. Between slides they pull into a turning orb, then pour out
   // into the graphics of the slide they arrive at: the numbers, the podium, the calendar, the clock.
   // Where each pixel goes is read from the page itself, so the pixels always match the layout.
   var school = { parts: [], t0: 0, w: 0, h: 0, base: 3, step: 3, colours: ['#0F0F0F', '#78D6FA'], running: false, frame: 0, slide: null, cycle: null };
-  var COUNT = 2600, ball = sphere(COUNT), ORB = .38, LEAD = 620, off = document.createElement('canvas');
+  var COUNT = 4200, ball = sphere(COUNT), ORB = .4, LEAD = 1250, off = document.createElement('canvas');
   function fit() {
     var w = story.clientWidth, h = story.clientHeight, ratio = Math.min(2, window.devicePixelRatio || 1);
     if (w === school.w && h === school.h) return false;
-    school.w = w; school.h = h; school.base = Math.max(2.6, Math.min(w / 100, h * .005625) * .8);
+    school.w = w; school.h = h; school.base = Math.max(2.1, Math.min(w / 100, h * .005625) * .62);
     fx.width = w * ratio; fx.height = h * ratio; fx.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
     return true;
   }
@@ -1005,23 +1013,29 @@ a.action { display: inline-block; text-decoration: none; }
       });
     },
     medal: function (g, w, h, n, t) {
-      // A ribbon tab above a disc. The first medal is filled with the accent.
-      var k = w / 60, first = n.dataset.pxc === 'a';
-      g.fillStyle = '#000000'; g.fillRect(21 * k, 0, 18 * k, 36 * k);
-      g.beginPath(); g.arc(30 * k, 54 * k, 21 * k, 0, Math.PI * 2);
-      g.globalCompositeOperation = 'destination-out'; g.fill(); g.globalCompositeOperation = 'source-over';
-      if (first) { g.fillStyle = '#0000ff'; g.fill(); }
-      g.strokeStyle = '#000000'; g.lineWidth = t; g.stroke();
-      g.fillStyle = '#000000'; g.fillRect(30 * k - t * 1.5, 54 * k - t * 1.5, t * 3, t * 3);
+      // Outline only: a ribbon that narrows to a ring. The first medal has a second ring in the accent.
+      var k = w / 60;
+      g.strokeStyle = '#000000'; g.lineWidth = t; g.lineCap = 'square';
+      g.beginPath(); g.moveTo(15 * k, t / 2); g.lineTo(45 * k, t / 2); g.moveTo(15 * k, t / 2); g.lineTo(24 * k, 36 * k); g.moveTo(45 * k, t / 2); g.lineTo(36 * k, 36 * k); g.stroke();
+      g.beginPath(); g.arc(30 * k, 55 * k, 20 * k, 0, Math.PI * 2); g.stroke();
+      if (n.dataset.pxc === 'a') { g.strokeStyle = '#0000ff'; g.lineWidth = t * 1.6; g.beginPath(); g.arc(30 * k, 55 * k, 11 * k, 0, Math.PI * 2); g.stroke(); }
+    },
+    // A block of small squares, the first in the accent.
+    cells: function (g, w, h, n) {
+      var o = n.getBoundingClientRect();
+      Array.prototype.forEach.call(n.children, function (cell, i) {
+        var r = cell.getBoundingClientRect(); g.fillStyle = i ? '#000000' : '#0000ff'; g.fillRect(r.left - o.left, r.top - o.top, r.width, r.height);
+      });
     }
   };
   // Turn every marked part of a slide into pixel positions on one shared grid.
   function collect(slide) {
     var origin = slide.getBoundingClientRect(), step = school.step, found = [];
     school.cycle = null;
-    slide.querySelectorAll('[data-px]').forEach(function (n) {
+    slide.querySelectorAll('[data-px]').forEach(function (n, order, every) {
       var r = n.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
-      var delay = Math.max(0, LEAD - ORB * 1000 + (parseFloat(n.dataset.pxd) || 0)) / 1000, x0 = r.left - origin.left, y0 = r.top - origin.top;
+      // Parts leave the orb in quick succession, and all are in place before the slide's words appear.
+      var delay = order / every.length * .22, x0 = r.left - origin.left, y0 = r.top - origin.top;
       if (n._cycle) {
         // The outputs slide: one cloud that keeps changing shape.
         var size = Math.min(r.width * .5, r.height) * .47, cx = x0 + r.width / 2, cy = y0 + r.height / 2, many = 460, own = [];
@@ -1068,7 +1082,7 @@ a.action { display: inline-block; text-decoration: none; }
     requestAnimationFrame(swim);
     var t = (now - school.t0) / 1000;
     if (document.hidden || (t > 6 && ++school.frame % 2)) return;
-    var g = fx.getContext('2d'), w = school.w, h = school.h, cx = w / 2, cy = h * .42, R = Math.min(w, h) * .17, dot = school.step * .74;
+    var g = fx.getContext('2d'), w = school.w, h = school.h, cx = w / 2, cy = h * .42, R = Math.min(w, h) * .19, dot = school.step * .72;
     var spin = now / 1000 * 5.2, cs = Math.cos(spin), sn = Math.sin(spin), parts = school.parts, cyc = school.cycle;
     if (cyc && t > ORB + cyc.d) {
       var index = Math.floor((t - ORB - cyc.d) / 2.3) % cyc.sets.length;
@@ -1085,8 +1099,8 @@ a.action { display: inline-block; text-decoration: none; }
         var o = parts[i], tg = o.t;
         if (pass === 0) {
           var tx, ty;
-          if (t < ORB + tg.d) { var q = ball[i], x3 = q[0] * cs + q[2] * sn, z3 = -q[0] * sn + q[2] * cs; tx = cx + x3 * R; ty = cy + (q[1] * .94 - z3 * .22) * R; }
-          else if (tg.dyn) { var a = -Math.PI / 2 + ease(Math.min(1, (t - ORB - tg.d) / 1.9)) * (Math.PI * 2 + tg.turn); tx = tg.cx + Math.cos(a) * tg.r; ty = tg.cy + Math.sin(a) * tg.r; }
+          if (t < ORB + tg.d) { var q = ball[i]; tx = cx + (q[0] * cs + q[2] * sn) * R; ty = cy + q[1] * R; }
+          else if (tg.dyn) { var a = -Math.PI / 2 + ease(Math.min(1, (t - ORB - tg.d) / 1.0)) * (Math.PI * 2 + tg.turn); tx = tg.cx + Math.cos(a) * tg.r; ty = tg.cy + Math.sin(a) * tg.r; }
           else { tx = tg.x + Math.sin(now / 430 + o.ph) * .3; ty = tg.y + Math.cos(now / 520 + o.ph * 1.7) * .3; }
           o.vx = (o.vx + (tx - o.x) * o.k) * o.d; o.vy = (o.vy + (ty - o.y) * o.k) * o.d; o.x += o.vx; o.y += o.vy;
         }
@@ -1109,7 +1123,7 @@ a.action { display: inline-block; text-decoration: none; }
     if (s.classList.contains('played') || s._pending) return;
     var token = s._token = (s._token || 0) + 1;
     if (calm) { start(s, token); return; }
-    // The pixels start to gather first, and the words follow as the pixels pour into place.
+    // The pixels gather and settle into the slide's pictures first. Only then do the words arrive.
     s._pending = true; gather(s);
     setTimeout(function () { s._pending = false; if (s._token === token) start(s, token); }, LEAD);
   }
