@@ -1,6 +1,9 @@
 {
   "name": "claude-wrapped",
-  "owner": { "name": "Charlotte Price" },
+  "description": "Claude Wrapped: a year in review of your conversations with Claude.",
+  "owner": {
+    "name": "Charlotte Price"
+  },
   "plugins": [
     {
       "name": "claude-wrapped",
