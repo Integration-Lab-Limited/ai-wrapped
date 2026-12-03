@@ -789,6 +789,11 @@ a.action { display: inline-block; text-decoration: none; }
     ]);
   }
 
+  // The order of the story, whatever order the slides were built in:
+  // how much and when, with which tools, about what, in what manner, the highlights, what it adds up to, what comes next.
+  var ORDER = ['mark', 'bubble', 'calendar', 'clock', 'podium', 'folder', 'cube', 'pencil', 'quote', 'smile', 'trophy', 'person', 'bolt', 'gear', 'gift', 'plane'];
+  slides.sort(function (a, b) { return ORDER.indexOf(a._icon) - ORDER.indexOf(b._icon); });
+
   // Mount and navigate
   var reel = document.getElementById('reel'), bars = document.getElementById('bars');
   var prev = document.getElementById('prev'), next = document.getElementById('next'), dock = document.getElementById('dock');

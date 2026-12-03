@@ -10,19 +10,19 @@ This is an independent project. It is not made or endorsed by Anthropic, OpenAI,
 
 A single HTML file with up to 16 slides. Each slide has 1 purpose and its own animated picture:
 
-- Volume: your conversation total, with the other counts arriving as chat bubbles
-- Your AI tools on a podium
-- The year as 12 calendar pages, with your busiest month marked
-- Your most active hour on a 24 hour clock face
-- Top topics as files in a cabinet drawer
-- Unique outputs built, with particles that settle into the shape of each kind
-- Your style as a message thread: your opener, your most repeated instruction, please and thanks
+- How much you talked: your conversation total, with the other counts arriving as chat bubbles
+- When in the year: 12 calendar pages, with your busiest month marked
+- When in the day: your most active hour on a 24 hour clock face
+- Which AI tools you used, on a podium
+- What you talked about: top topics as files in a cabinet drawer
+- What you built: unique outputs, with pixels that settle into the shape of each kind
+- How you write to AI: your opener, your most repeated instruction, please and thanks, as a message thread
+- Your best lines, typed out
+- Your funniest moment, as a message that gets a laugh
+- Your best chats, each with a medal, under a trophy
 - Your AI persona
-- Best interactions, each with a medal, under a trophy
-- Top quotes, typed out
-- Funniest interaction, as a message that gets a laugh
-- Your biggest learning and the skills you unlocked, in the manner of a game
-- Repeated work worth turning into a system
+- What you learned: your biggest learning and the skills you unlocked, in the manner of a game
+- What to turn into a system: repeated work worth automating
 - A closing summary you can copy
 - An invitation from Integration Lab Services
 
