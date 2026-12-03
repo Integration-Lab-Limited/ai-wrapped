@@ -81,6 +81,8 @@ One entry per AI tool, largest first: `{ "name": "Claude", "conversations": 912,
 
 ## extremes
 
+Counted by the analyser and kept in the data, but not shown as a slide at present.
+
 `first_chat`: `{ "title": "...", "date": "1 January" }`.
 
 `longest_chat`: `{ "title": "...", "messages": 212 }`.

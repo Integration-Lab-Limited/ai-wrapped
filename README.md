@@ -8,7 +8,7 @@ This is an independent project. It is not made or endorsed by Anthropic, OpenAI,
 
 ## What you get
 
-A single HTML file with up to 17 slides, each with its own animated picture:
+A single HTML file with up to 16 slides. Each slide has 1 purpose and its own animated picture:
 
 - Volume: your conversation total, with the other counts arriving as chat bubbles
 - Your AI tools on a podium
@@ -21,7 +21,6 @@ A single HTML file with up to 17 slides, each with its own animated picture:
 - Best interactions, each with a medal, under a trophy
 - Top quotes, typed out
 - Funniest interaction, as a message that gets a laugh
-- Firsts and extremes: a timeline, a comparison bar and a grid of squares
 - Your biggest learning and the skills you unlocked, in the manner of a game
 - Repeated work worth turning into a system
 - A closing summary you can copy

@@ -28,11 +28,11 @@ html, body { height: 100%; }
 body { background: var(--black); color: var(--black); font-family: var(--text); font-size: 16px; line-height: 1.5; overflow: hidden; }
 .stage { height: 100%; display: grid; place-items: center; }
 .story {
-  position: relative; height: 100%; max-height: 900px; aspect-ratio: 9 / 16; max-width: 100vw;
+  position: relative; height: 100%; aspect-ratio: 9 / 16; max-width: 100vw;
   container-type: size; overflow: hidden; background: var(--offwhite);
 }
 @media (max-width: 520px), (max-height: 560px) {
-  .story { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
+  .story { width: 100%; height: 100%; aspect-ratio: auto; }
 }
 .bars, .reel, .dock, .sheet { --u: min(1cqw, .5625cqh); }
 .bars { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; gap: 4px; z-index: 4; pointer-events: none; color: var(--black); }
@@ -90,7 +90,7 @@ h1, h2.xl { font-size: calc(14.5 * var(--u)); letter-spacing: -0.03em; line-heig
 .lockup { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 500; font-size: 18px; letter-spacing: -0.025em; line-height: 1; }
 .lockup i { width: 26px; height: 26px; display: block; }
 
-.dock { position: absolute; left: calc(6.2 * var(--u)); right: calc(6.2 * var(--u)); bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; z-index: 4; pointer-events: none; color: var(--black); }
+.dock { position: absolute; left: calc(6.2 * var(--u)); right: calc(6.2 * var(--u)); bottom: max(24px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 16px; z-index: 4; pointer-events: none; color: var(--black); }
 .dock .note { font-size: 14px; }
 .dock .btns { display: flex; pointer-events: auto; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -730,42 +730,6 @@ a.action { display: inline-block; text-decoration: none; }
       has(F.note) && msg('in', F.note)
     ])
   ]);
-
-  // Firsts and extremes as a timeline and comparison bars.
-  var X = D.extremes;
-  if (X && (X.first_chat || X.longest_chat)) {
-    var marks = [];
-    if (X.first_chat) marks.push({ at: yearPart(X.first_chat.date), text: 'First chat, ' + X.first_chat.date });
-    if (T && T.latest_night) marks.push({ at: yearPart(T.latest_night.date), text: 'Latest night, ' + T.latest_night.date });
-    if (V && V.busiest_day) marks.push({ at: yearPart(V.busiest_day.label), text: 'Busiest day, ' + V.busiest_day.label });
-    marks = marks.filter(function (m) { return m.at !== null; }).sort(function (a, b) { return a.at - b.at; });
-    var versus = function (label, longest, unit, typical, typicalLabel) {
-      if (!has(longest)) return null;
-      var a = el('i'), b = el('i'); a.style.width = '56%'; b.style.width = Math.max(.6, Math.min(56, (typical || 0) / longest * 56)) + '%';
-      return el('div', 'versus', [el('div', 'k', label),
-        el('div', 'vrow long', [a, el('span', '', [num(longest, 'b'), ' ' + unit])]),
-        has(typical) && el('div', 'vrow', [b, el('span', '', typicalLabel + ', ' + fmt(typical))])]);
-    };
-    var typicalChat = V && has(V.messages) && has(V.conversations) ? Math.round(V.messages / V.conversations) : 0;
-    var typicalMsg = V && has(V.words_typed) && has(V.messages_sent) ? Math.round(V.words_typed / V.messages_sent) : 0;
-    var times = typicalMsg && has(X.longest_message_words) ? Math.round(X.longest_message_words / typicalMsg) : 0;
-    add('icon-chart tight', [
-      X.first_chat && el('h2', '', 'Your year began with \u201C' + X.first_chat.title + '\u201D.'),
-      has(marks) && el('div', 'timeline', [el('div', 'axisline'), el('div', 'ticks', MONTHNAMES.map(function (m) { return el('span', '', m.charAt(0).toUpperCase()); }))].concat(marks.map(function (m, i) {
-        var pin = el('div', 'pin' + (i % 2 ? ' low' : '') + (m.at > .6 ? ' flip' : ''), [el('span', '', m.text), el('i')]);
-        pin.style.left = (m.at * 100).toFixed(2) + '%';
-        return pin;
-      }))),
-      X.longest_chat && versus('Longest chat: ' + X.longest_chat.title, X.longest_chat.messages, 'messages', typicalChat, 'Typical chat'),
-      has(X.longest_message_words) && el('div', 'versus', [
-        el('div', 'k', ['Longest message: ', num(X.longest_message_words), ' words']),
-        times > 1 && el('div', 'waffle', Array.apply(null, Array(Math.min(times, 120))).map(function () { return el('i'); })),
-        times > 1 && el('div', 'k', (times > 120 ? 'More than 120' : times) + ' times your typical message. Each square is 1 typical message.')
-      ]),
-      has(X.shortest_question) && el('div', 'push'),
-      has(X.shortest_question) && el('div', 'thread', [msg('out', X.shortest_question, 'Your shortest question', { big: true })])
-    ]);
-  }
 
   // Learning: the biggest lesson of the year, then the skills unlocked along the way.
   var L = D.biggest_learning, lessons = (D.learnings || []).slice(0, 3);
