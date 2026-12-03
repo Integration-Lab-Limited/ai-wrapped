@@ -6,7 +6,12 @@
     "range_end": "3 December 2026",
     "estimated": false,
     "sample": true,
-    "source": "Invented sample data"
+    "source": "Invented sample data",
+    "tools": [
+      "Claude",
+      "ChatGPT",
+      "Gemini"
+    ]
   },
   "volume": {
     "conversations": 1284,
@@ -16,45 +21,169 @@
     "words_received": 2140900,
     "active_days": 301,
     "attachments": 644,
-    "months": [61, 74, 88, 92, 105, 97, 118, 126, 141, 158, 163, 61],
-    "busiest_month": { "label": "November", "count": 163 },
-    "busiest_day": { "label": "14 October", "count": 187 }
+    "months": [
+      61,
+      74,
+      88,
+      92,
+      105,
+      97,
+      118,
+      126,
+      141,
+      158,
+      163,
+      61
+    ],
+    "busiest_month": {
+      "label": "November",
+      "count": 163
+    },
+    "busiest_day": {
+      "label": "14 October",
+      "count": 187
+    }
   },
+  "by_tool": [
+    {
+      "name": "Claude",
+      "conversations": 912,
+      "messages": 15120,
+      "share": 71
+    },
+    {
+      "name": "ChatGPT",
+      "conversations": 283,
+      "messages": 3610,
+      "share": 22
+    },
+    {
+      "name": "Gemini",
+      "conversations": 89,
+      "messages": 912,
+      "share": 7
+    }
+  ],
   "time": {
-    "weekdays": [1620, 1710, 1840, 1560, 1390, 720, 570],
-    "hours": [40, 22, 9, 4, 2, 11, 96, 310, 620, 840, 910, 760, 540, 690, 880, 790, 610, 420, 350, 390, 470, 380, 190, 77],
+    "weekdays": [
+      1620,
+      1710,
+      1840,
+      1560,
+      1390,
+      720,
+      570
+    ],
+    "hours": [
+      40,
+      22,
+      9,
+      4,
+      2,
+      11,
+      96,
+      310,
+      620,
+      840,
+      910,
+      760,
+      540,
+      690,
+      880,
+      790,
+      610,
+      420,
+      350,
+      390,
+      470,
+      380,
+      190,
+      77
+    ],
     "peak_weekday": "Wednesday",
     "peak_hour": 10,
     "longest_streak": 47,
     "streak_end": "19 September",
-    "latest_night": { "time": "02:41", "date": "8 August", "title": "Fixing the booking form" }
+    "latest_night": {
+      "time": "02:41",
+      "date": "8 August",
+      "title": "Fixing the booking form"
+    }
   },
   "topics": [
-    { "label": "Client projects", "share": 34 },
-    { "label": "Research and writing", "share": 22 },
-    { "label": "Automation builds", "share": 18 },
-    { "label": "Teaching", "share": 11 },
-    { "label": "Life admin", "share": 8 }
+    {
+      "label": "Client projects",
+      "share": 34
+    },
+    {
+      "label": "Research and writing",
+      "share": 22
+    },
+    {
+      "label": "Automation builds",
+      "share": 18
+    },
+    {
+      "label": "Teaching",
+      "share": 11
+    },
+    {
+      "label": "Life admin",
+      "share": 8
+    }
   ],
-  "breakout": { "label": "Building skills", "note": "First appeared in June and became a weekly habit by September." },
-  "tools": {
-    "skills": [
-      { "name": "Web search", "count": 912 },
-      { "name": "Calendar", "count": 304 },
-      { "name": "Notes", "count": 268 }
-    ],
+  "breakout": {
+    "label": "Building skills",
+    "note": "First appeared in June and became a weekly habit by September."
+  },
+  "made": {
     "outputs": [
-      { "label": "documents and reports", "count": 143 },
-      { "label": "emails drafted", "count": 386 },
-      { "label": "diagrams and pages", "count": 57 },
-      { "label": "spreadsheets", "count": 41 }
+      {
+        "label": "documents and reports",
+        "count": 143
+      },
+      {
+        "label": "emails drafted",
+        "count": 386
+      },
+      {
+        "label": "diagrams and pages",
+        "count": 57
+      },
+      {
+        "label": "spreadsheets",
+        "count": 41
+      }
+    ],
+    "features": [
+      {
+        "name": "Web search",
+        "count": 912
+      },
+      {
+        "name": "Calendar",
+        "count": 304
+      },
+      {
+        "name": "Notes",
+        "count": 268
+      }
     ]
   },
   "style": {
     "opening_words": [
-      { "word": "can", "count": 1420 },
-      { "word": "i", "count": 1105 },
-      { "word": "please", "count": 640 }
+      {
+        "word": "can",
+        "count": 1420
+      },
+      {
+        "word": "i",
+        "count": 1105
+      },
+      {
+        "word": "please",
+        "count": 640
+      }
     ],
     "repeated_instruction": "Shorter, please.",
     "please": 1873,
@@ -63,28 +192,68 @@
   },
   "archetype": {
     "name": "The Systems Builder",
-    "description": "You rarely ask once. A question becomes a process, the process becomes a template, and the template becomes something other people use.",
+    "description": "You rarely ask once. A question becomes a process that other people end up using.",
     "top_genre": "Build"
   },
   "best": [
-    { "award": "Biggest win", "title": "The client intake pipeline", "note": "Built in March and still running every week." },
-    { "award": "Longest saga", "title": "Fixing the booking form", "note": "212 messages across 3 days." },
-    { "award": "Fastest fix", "title": "The spreadsheet formula", "note": "1 question, 1 answer." }
+    {
+      "award": "Biggest win",
+      "title": "The client intake pipeline",
+      "note": "Built in March and still running every week."
+    },
+    {
+      "award": "Longest saga",
+      "title": "Fixing the booking form",
+      "note": "212 messages across 3 days."
+    },
+    {
+      "award": "Fastest fix",
+      "title": "The spreadsheet formula",
+      "note": "1 question, 1 answer."
+    }
   ],
   "quotes": [
-    { "who": "You", "text": "That is nearly right, which is the most annoying kind of wrong.", "context": "14 October, during a report review" },
-    { "who": "You", "text": "Pretend I have 4 minutes and no patience.", "context": "2 May" }
+    {
+      "who": "You",
+      "text": "That is nearly right, which is the most annoying kind of wrong.",
+      "context": "14 October, during a report review"
+    },
+    {
+      "who": "You",
+      "text": "Pretend I have 4 minutes and no patience.",
+      "context": "2 May"
+    }
   ],
   "learnings": [
-    { "label": "Skill of the year", "title": "Workflow automation", "note": "From a first trigger in February to multi step builds by spring." },
-    { "label": "Aha moment", "title": "Templates beat prompts", "note": "A reusable structure saved more time than any clever wording." },
-    { "label": "Learned the hard way", "title": "Check the time zone first", "note": "1 calendar mishap, never repeated." }
+    {
+      "label": "Skill of the year",
+      "title": "Workflow automation",
+      "note": "From a first trigger in February to full builds by spring."
+    },
+    {
+      "label": "Aha moment",
+      "title": "Templates beat prompts",
+      "note": "A reusable structure saved more time than any clever wording."
+    },
+    {
+      "label": "Learned the hard way",
+      "title": "Check the time zone first",
+      "note": "1 calendar mishap, never repeated."
+    }
   ],
   "extremes": {
-    "first_chat": { "title": "New year planning", "date": "1 January" },
-    "longest_chat": { "title": "Fixing the booking form", "messages": 212 },
+    "first_chat": {
+      "title": "New year planning",
+      "date": "1 January"
+    },
+    "longest_chat": {
+      "title": "Fixing the booking form",
+      "messages": 212
+    },
     "shortest_question": "Why?",
     "longest_message_words": 2847
   },
-  "closing": { "line": "Same time next year." }
+  "closing": {
+    "line": "Same time next year."
+  }
 }

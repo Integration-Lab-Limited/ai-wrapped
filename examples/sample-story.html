@@ -3,131 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Wrapped</title>
+<title>AI Wrapped</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&family=Fira+Sans:wght@400;500&display=swap">
 <style>
-/* Layout idea: one 9:16 story card, each slide a flat colour block with a single
-   oversized shape and oversized numerals. Single theme by design. */
+/* Layout: Integration Lab surface in a 9:16 story. Off-white ledger slides with ruled rows,
+   signal blue fields with the cropped mark for the cover, persona and close, one black slide
+   for quotes. Square corners, no shadows, single light theme by brand. */
 :root {
-  --room: #0d0c22;
-  --ink: #17153b;
-  --chalk: #f6f1e7;
-  --flame: #ff5b3a;
-  --sun: #f7b500;
-  --iris: #5a31f4;
-  --mint: #bdebd3;
-  --display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
-  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color-scheme: dark;
+  --signal: #78D6FA;
+  --offwhite: #F4F4F1;
+  --ash: #C9C9C4;
+  --black: #0F0F0F;
+  --white: #FFFFFF;
+  --text2: #5E5E58;
+  --display: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --text: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
 }
-* { box-sizing: border-box; margin: 0; }
+* { box-sizing: border-box; margin: 0; border-radius: 0; }
 html, body { height: 100%; }
-body { background: var(--room); color: var(--chalk); font-family: var(--body); overflow: hidden; }
+body { background: var(--black); color: var(--black); font-family: var(--text); font-size: 16px; line-height: 1.5; overflow: hidden; }
 .stage { height: 100%; display: grid; place-items: center; }
 .story {
   position: relative; height: 100%; max-height: 900px; aspect-ratio: 9 / 16; max-width: 100vw;
-  container-type: inline-size; overflow: hidden; border-radius: 22px; background: var(--ink);
+  container-type: inline-size; overflow: hidden; background: var(--offwhite);
 }
 @media (max-width: 520px), (max-height: 560px) {
-  .story { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
+  .story { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
 }
-.bars { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 4; pointer-events: none; }
-.bars i { flex: 1; height: 3px; border-radius: 2px; background: currentColor; opacity: .28; transition: opacity .2s; }
+.bars { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; gap: 4px; z-index: 4; pointer-events: none; color: var(--black); }
+.bars i { flex: 1; height: 3px; background: currentColor; opacity: .22; }
 .bars i.on { opacity: 1; }
-.reel {
-  height: 100%; display: flex; overflow-x: auto; overflow-y: hidden;
-  scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; cursor: pointer;
-}
-.reel::-webkit-scrollbar { display: none; }
+.reel { height: 100%; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; cursor: pointer; }
+.reel::-webkit-scrollbar, .slide::-webkit-scrollbar { display: none; }
 
 .slide {
-  --bg: var(--ink); --fg: var(--chalk); --ac: var(--flame);
-  --soft: color-mix(in srgb, var(--fg) 14%, transparent);
-  --mute: color-mix(in srgb, var(--fg) 72%, transparent);
-  --panel: color-mix(in srgb, var(--fg) 13%, var(--bg));
+  --bg: var(--offwhite); --fg: var(--black); --dim: var(--text2); --rule: var(--ash); --strong: var(--black);
   position: relative; flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
-  background: var(--bg); color: var(--fg); overflow: hidden;
-  display: flex; flex-direction: column; gap: 4cqw; padding: 13cqw 7cqw 19cqw;
+  background: var(--bg); color: var(--fg); overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
+  display: flex; flex-direction: column; gap: 24px; padding: 48px 6.2cqw 96px;
 }
-.s-flame { --bg: var(--flame); --fg: var(--ink); --ac: var(--chalk); }
-.s-sun   { --bg: var(--sun);   --fg: var(--ink); --ac: var(--iris); }
-.s-chalk { --bg: var(--chalk); --fg: var(--ink); --ac: var(--iris); }
-.s-iris  { --bg: var(--iris);  --fg: var(--chalk); --ac: var(--sun); }
-.s-mint  { --bg: var(--mint);  --fg: var(--ink); --ac: var(--flame); }
-
-.slide::before { content: ""; position: absolute; background: var(--ac); opacity: .9; pointer-events: none; }
-.shape-a::before { width: 90cqw; height: 90cqw; border-radius: 50%; right: -38cqw; bottom: -30cqw; }
-.shape-b::before { width: 70cqw; height: 70cqw; border-radius: 0 0 0 100%; right: 0; top: 0; }
-.shape-c::before { width: 130cqw; height: 34cqw; border-radius: 17cqw; left: -30cqw; bottom: 9cqw; transform: rotate(-14deg); }
-.shape-d::before { width: 56cqw; height: 56cqw; border-radius: 50% 50% 0 50%; left: -16cqw; bottom: -12cqw; }
-.shape-none::before { display: none; }
+.slide.field { --bg: var(--signal); --dim: var(--black); --rule: var(--black); }
+.slide.dark { --bg: var(--black); --fg: var(--white); --dim: var(--ash); --rule: #3a3a37; --strong: var(--white); }
 .slide > * { position: relative; }
+.device { position: absolute !important; width: 78cqw; aspect-ratio: 1; right: -27cqw; top: -20cqw; pointer-events: none; }
+.device svg, .lockup svg { display: block; width: 100%; height: 100%; }
+.field.low { padding-top: 62cqw; }
 
-.kicker { font-size: 3.4cqw; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-.head { font-family: var(--display); font-weight: 800; font-size: 10.5cqw; line-height: .98; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
-.head.xl { font-size: 15cqw; }
-.giant { font-family: var(--display); font-weight: 800; font-size: 34cqw; line-height: .82; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.giant.long { font-size: 24cqw; }
-.lede { font-size: 4.6cqw; line-height: 1.35; font-weight: 500; max-width: 30ch; }
-.small { font-size: 3.5cqw; line-height: 1.4; color: var(--mute); }
+h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: 9cqw; }
+h1, h2.xl { font-size: 14.5cqw; letter-spacing: -0.03em; line-height: 1; }
+.giant { font-family: var(--display); font-weight: 500; font-size: 33cqw; line-height: .86; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.giant.long { font-size: 25cqw; }
+.lede { font-size: max(16px, 4.5cqw); line-height: 1.4; max-width: 32ch; }
+.small { font-size: max(14px, 3.5cqw); line-height: 1.45; color: var(--dim); }
 .push { margin-top: auto; }
-.tag { align-self: flex-start; font-size: 3.1cqw; font-weight: 600; padding: 1.4cqw 3cqw; border-radius: 99px; background: var(--fg); color: var(--bg); }
 
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; }
-.stat { background: var(--panel); border-radius: 4cqw; padding: 3.6cqw; display: flex; flex-direction: column; gap: 1cqw; min-width: 0; }
-.stat b { font-family: var(--display); font-weight: 800; font-size: 8.4cqw; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.stat span { font-size: 3.3cqw; color: var(--mute); }
-.stat.wide { grid-column: 1 / -1; }
+.rows { border-top: 1px solid var(--strong); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.row .k { font-size: max(14px, 3.6cqw); color: var(--dim); }
+.row .v { font-family: var(--display); font-weight: 500; font-size: 7cqw; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.row .track { grid-column: 1 / -1; height: 6px; background: var(--rule); }
+.row .track i { display: block; height: 100%; background: var(--fg); }
+.row.rank { grid-template-columns: 8cqw minmax(0, 1fr) auto; }
+.row.rank .n { font-size: max(14px, 3.6cqw); color: var(--dim); font-variant-numeric: tabular-nums; }
+.row.rank .t { font-family: var(--display); font-weight: 500; font-size: 6cqw; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.row.rank .v { font-size: max(14px, 3.6cqw); font-family: var(--text); letter-spacing: 0; }
 
-.chart { display: flex; align-items: flex-end; gap: 1.2cqw; height: 44cqw; }
-.chart .col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1.4cqw; }
-.chart .bar { width: 100%; border-radius: 1.4cqw 1.4cqw 0 0; background: var(--fg); opacity: .32; min-height: 2px; }
-.chart .col.peak .bar { background: var(--ac); opacity: 1; }
-.s-flame .chart .col.peak .bar, .s-ink .chart .col.peak .bar { background: var(--ac); }
-.chart .lab { font-size: 2.7cqw; height: 3.4cqw; color: var(--mute); white-space: nowrap; }
+.entries { border-top: 1px solid var(--strong); }
+.entry { padding: 14px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 4px; }
+.entry .k, .entry .note { font-size: max(14px, 3.5cqw); line-height: 1.4; color: var(--dim); }
+.entry .t { font-family: var(--display); font-weight: 500; font-size: 6cqw; letter-spacing: -0.02em; line-height: 1.12; overflow-wrap: anywhere; }
+.dark .entry .t { font-size: 6.6cqw; line-height: 1.18; }
+.dark .entry .k { color: var(--signal); }
 
-.rank { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 3cqw; }
-.rank li { display: grid; grid-template-columns: 9cqw 1fr auto; align-items: baseline; column-gap: 2cqw; row-gap: 1.4cqw; }
-.rank .n { font-family: var(--display); font-weight: 800; font-size: 8cqw; line-height: 1; }
-.rank .t { font-family: var(--display); font-weight: 800; font-size: 5.6cqw; line-height: 1.05; overflow-wrap: anywhere; }
-.rank .v { font-size: 3.4cqw; font-weight: 600; font-variant-numeric: tabular-nums; }
-.rank .track { grid-column: 2 / -1; height: 1.6cqw; border-radius: 1cqw; background: var(--soft); overflow: hidden; }
-.rank .track i { display: block; height: 100%; background: var(--fg); border-radius: 1cqw; }
+.chart { display: flex; align-items: flex-end; gap: 3px; height: 46cqw; border-bottom: 1px solid var(--strong); }
+.chart .bar { flex: 1; min-width: 0; min-height: 2px; background: var(--ash); }
+.chart .bar.peak { background: var(--signal); box-shadow: inset 0 0 0 1px var(--black); }
+.axis { display: flex; gap: 3px; margin-top: 6px; }
+.axis span { flex: 1; min-width: 0; font-size: 12px; color: var(--dim); white-space: nowrap; text-align: center; overflow: visible; }
+.axis.sparse span { text-align: left; }
 
-.cards { display: flex; flex-direction: column; gap: 3cqw; }
-.card { background: var(--panel); border-radius: 4cqw; padding: 3.8cqw; display: flex; flex-direction: column; gap: 1.2cqw; }
-.card .label { font-size: 2.9cqw; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.card .title { font-family: var(--display); font-weight: 800; font-size: 5.4cqw; line-height: 1.08; overflow-wrap: anywhere; }
-.card .note { font-size: 3.4cqw; line-height: 1.35; color: var(--mute); }
-.quote .title { font-size: 5.8cqw; font-weight: 500; }
-.quote .title::before { content: "\201C"; }
-.quote .title::after { content: "\201D"; }
+.lockup { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 500; font-size: 18px; letter-spacing: -0.025em; line-height: 1; }
+.lockup i { width: 26px; height: 26px; display: block; }
 
-.dock { position: absolute; left: 7cqw; right: 7cqw; bottom: 5.5cqw; display: flex; align-items: center; justify-content: space-between; gap: 3cqw; z-index: 4; pointer-events: none; color: var(--chalk); }
-.dock .note { font-size: 2.9cqw; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.dock .btns { display: flex; gap: 2cqw; pointer-events: auto; }
+.dock { position: absolute; left: 6.2cqw; right: 6.2cqw; bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; z-index: 4; pointer-events: none; color: var(--black); }
+.dock .note { font-size: 14px; }
+.dock .btns { display: flex; pointer-events: auto; }
 button { font: inherit; color: inherit; cursor: pointer; }
-.arrow { width: 10cqw; height: 10cqw; min-width: 40px; min-height: 40px; border-radius: 50%; border: 2px solid currentColor; background: transparent; font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.arrow { width: 44px; height: 44px; border: 1px solid currentColor; background: transparent; font-size: 18px; line-height: 1; display: grid; place-items: center; }
+.arrow + .arrow { border-left: 0; }
 .arrow:disabled { opacity: .3; cursor: default; }
-.action { align-self: flex-start; position: relative; z-index: 3; border: 0; border-radius: 99px; padding: 3cqw 5.5cqw; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 3.8cqw; }
-.actions { display: flex; gap: 2.5cqw; flex-wrap: wrap; }
-:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-  .slide.live .rise { animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; }
-  .slide.live .rise:nth-child(3) { animation-delay: .06s; }
-  .slide.live .rise:nth-child(4) { animation-delay: .12s; }
-  .slide.live .rise:nth-child(5) { animation-delay: .18s; }
-  @keyframes rise { from { transform: translateY(5cqw); } to { transform: none; } }
-}
+.actions { display: flex; flex-wrap: wrap; }
+.action { position: relative; z-index: 3; border: 1px solid var(--black); background: var(--black); color: var(--white); padding: 12px 20px; font-weight: 500; font-size: 16px; }
+.action.quiet { background: transparent; color: var(--black); border-left: 0; }
+:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+.dark :focus-visible { outline-color: var(--white); }
 </style>
 </head>
 <body>
 <main class="stage">
   <div class="story" id="story">
     <div class="bars" id="bars" aria-hidden="true"></div>
-    <div class="reel" id="reel" tabindex="0" role="region" aria-label="Claude Wrapped story. Use the arrow keys to move between slides."></div>
+    <div class="reel" id="reel" tabindex="0" role="region" aria-label="AI Wrapped story. Use the arrow keys to move between slides."></div>
     <div class="dock" id="dock">
       <span class="note" id="note"></span>
       <span class="btns">
@@ -137,13 +117,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
     </div>
   </div>
 </main>
-<script id="wrapped-data" type="application/json">{"meta": {"name": "Sam Taylor", "year": 2026, "range_start": "1 January 2026", "range_end": "3 December 2026", "estimated": false, "sample": true, "source": "Invented sample data"}, "volume": {"conversations": 1284, "messages": 19642, "messages_sent": 9410, "words_typed": 412380, "words_received": 2140900, "active_days": 301, "attachments": 644, "months": [61, 74, 88, 92, 105, 97, 118, 126, 141, 158, 163, 61], "busiest_month": {"label": "November", "count": 163}, "busiest_day": {"label": "14 October", "count": 187}}, "time": {"weekdays": [1620, 1710, 1840, 1560, 1390, 720, 570], "hours": [40, 22, 9, 4, 2, 11, 96, 310, 620, 840, 910, 760, 540, 690, 880, 790, 610, 420, 350, 390, 470, 380, 190, 77], "peak_weekday": "Wednesday", "peak_hour": 10, "longest_streak": 47, "streak_end": "19 September", "latest_night": {"time": "02:41", "date": "8 August", "title": "Fixing the booking form"}}, "topics": [{"label": "Client projects", "share": 34}, {"label": "Research and writing", "share": 22}, {"label": "Automation builds", "share": 18}, {"label": "Teaching", "share": 11}, {"label": "Life admin", "share": 8}], "breakout": {"label": "Building skills", "note": "First appeared in June and became a weekly habit by September."}, "tools": {"skills": [{"name": "Web search", "count": 912}, {"name": "Calendar", "count": 304}, {"name": "Notes", "count": 268}], "outputs": [{"label": "documents and reports", "count": 143}, {"label": "emails drafted", "count": 386}, {"label": "diagrams and pages", "count": 57}, {"label": "spreadsheets", "count": 41}]}, "style": {"opening_words": [{"word": "can", "count": 1420}, {"word": "i", "count": 1105}, {"word": "please", "count": 640}], "repeated_instruction": "Shorter, please.", "please": 1873, "thanks": 962, "corrections": 214}, "archetype": {"name": "The Systems Builder", "description": "You rarely ask once. A question becomes a process, the process becomes a template, and the template becomes something other people use.", "top_genre": "Build"}, "best": [{"award": "Biggest win", "title": "The client intake pipeline", "note": "Built in March and still running every week."}, {"award": "Longest saga", "title": "Fixing the booking form", "note": "212 messages across 3 days."}, {"award": "Fastest fix", "title": "The spreadsheet formula", "note": "1 question, 1 answer."}], "quotes": [{"who": "You", "text": "That is nearly right, which is the most annoying kind of wrong.", "context": "14 October, during a report review"}, {"who": "You", "text": "Pretend I have 4 minutes and no patience.", "context": "2 May"}], "learnings": [{"label": "Skill of the year", "title": "Workflow automation", "note": "From a first trigger in February to multi step builds by spring."}, {"label": "Aha moment", "title": "Templates beat prompts", "note": "A reusable structure saved more time than any clever wording."}, {"label": "Learned the hard way", "title": "Check the time zone first", "note": "1 calendar mishap, never repeated."}], "extremes": {"first_chat": {"title": "New year planning", "date": "1 January"}, "longest_chat": {"title": "Fixing the booking form", "messages": 212}, "shortest_question": "Why?", "longest_message_words": 2847}, "closing": {"line": "Same time next year."}}</script>
+<script id="wrapped-data" type="application/json">{"meta": {"name": "Sam Taylor", "year": 2026, "range_start": "1 January 2026", "range_end": "3 December 2026", "estimated": false, "sample": true, "source": "Invented sample data", "tools": ["Claude", "ChatGPT", "Gemini"]}, "volume": {"conversations": 1284, "messages": 19642, "messages_sent": 9410, "words_typed": 412380, "words_received": 2140900, "active_days": 301, "attachments": 644, "months": [61, 74, 88, 92, 105, 97, 118, 126, 141, 158, 163, 61], "busiest_month": {"label": "November", "count": 163}, "busiest_day": {"label": "14 October", "count": 187}}, "by_tool": [{"name": "Claude", "conversations": 912, "messages": 15120, "share": 71}, {"name": "ChatGPT", "conversations": 283, "messages": 3610, "share": 22}, {"name": "Gemini", "conversations": 89, "messages": 912, "share": 7}], "time": {"weekdays": [1620, 1710, 1840, 1560, 1390, 720, 570], "hours": [40, 22, 9, 4, 2, 11, 96, 310, 620, 840, 910, 760, 540, 690, 880, 790, 610, 420, 350, 390, 470, 380, 190, 77], "peak_weekday": "Wednesday", "peak_hour": 10, "longest_streak": 47, "streak_end": "19 September", "latest_night": {"time": "02:41", "date": "8 August", "title": "Fixing the booking form"}}, "topics": [{"label": "Client projects", "share": 34}, {"label": "Research and writing", "share": 22}, {"label": "Automation builds", "share": 18}, {"label": "Teaching", "share": 11}, {"label": "Life admin", "share": 8}], "breakout": {"label": "Building skills", "note": "First appeared in June and became a weekly habit by September."}, "made": {"outputs": [{"label": "documents and reports", "count": 143}, {"label": "emails drafted", "count": 386}, {"label": "diagrams and pages", "count": 57}, {"label": "spreadsheets", "count": 41}], "features": [{"name": "Web search", "count": 912}, {"name": "Calendar", "count": 304}, {"name": "Notes", "count": 268}]}, "style": {"opening_words": [{"word": "can", "count": 1420}, {"word": "i", "count": 1105}, {"word": "please", "count": 640}], "repeated_instruction": "Shorter, please.", "please": 1873, "thanks": 962, "corrections": 214}, "archetype": {"name": "The Systems Builder", "description": "You rarely ask once. A question becomes a process that other people end up using.", "top_genre": "Build"}, "best": [{"award": "Biggest win", "title": "The client intake pipeline", "note": "Built in March and still running every week."}, {"award": "Longest saga", "title": "Fixing the booking form", "note": "212 messages across 3 days."}, {"award": "Fastest fix", "title": "The spreadsheet formula", "note": "1 question, 1 answer."}], "quotes": [{"who": "You", "text": "That is nearly right, which is the most annoying kind of wrong.", "context": "14 October, during a report review"}, {"who": "You", "text": "Pretend I have 4 minutes and no patience.", "context": "2 May"}], "learnings": [{"label": "Skill of the year", "title": "Workflow automation", "note": "From a first trigger in February to full builds by spring."}, {"label": "Aha moment", "title": "Templates beat prompts", "note": "A reusable structure saved more time than any clever wording."}, {"label": "Learned the hard way", "title": "Check the time zone first", "note": "1 calendar mishap, never repeated."}], "extremes": {"first_chat": {"title": "New year planning", "date": "1 January"}, "longest_chat": {"title": "Fixing the booking form", "messages": 212}, "shortest_question": "Why?", "longest_message_words": 2847}, "closing": {"line": "Same time next year."}}</script>
 <script>
 (function () {
   var D;
   try { D = JSON.parse(document.getElementById('wrapped-data').textContent); } catch (e) { D = { meta: {} }; }
   var meta = D.meta || {};
   var MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  var MARK = 'M10 10H60V28H28V60H10Z M90 90H40V72H72V40H90Z';
 
   function el(tag, cls, kids) {
     var n = document.createElement(tag);
@@ -153,6 +134,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
     });
     return n;
   }
+  function mark() {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', MARK); path.setAttribute('fill', '#0F0F0F'); svg.append(path);
+    return svg;
+  }
+  function device() { return el('div', 'device', mark()); }
+  function lockup() { return el('div', 'lockup', [el('i', '', mark()), 'Integration Lab']); }
   function fmt(v) { return typeof v === 'number' ? v.toLocaleString('en-GB') : (v == null ? '' : String(v)); }
   function num(v, tag, cls) {
     var n = el(tag || 'span', cls, fmt(v));
@@ -160,172 +149,192 @@ button { font: inherit; color: inherit; cursor: pointer; }
     return n;
   }
   function has(v) { return Array.isArray(v) ? v.length > 0 : (v !== null && v !== undefined && v !== '' && v !== 0); }
-  function hour(h) { var s = h < 12 ? 'am' : 'pm'; var t = h % 12 || 12; return t + ' ' + s; }
-  function stat(value, label, wide) { return el('div', 'stat' + (wide ? ' wide' : ''), [num(value, 'b'), el('span', '', label)]); }
-  function chart(values, labels, peak) {
-    var max = Math.max.apply(null, values.concat([1]));
-    return el('div', 'chart rise', values.map(function (v, i) {
-      var bar = el('div', 'bar'); bar.style.height = Math.max(1, Math.round(v / max * 100)) + '%';
-      return el('div', 'col' + (i === peak ? ' peak' : ''), [bar, el('div', 'lab', labels[i] || '')]);
-    }));
+  function hour(h) { return (h % 12 || 12) + ' ' + (h < 12 ? 'am' : 'pm'); }
+  function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function row(label, value) { return el('div', 'row', [el('span', 'k', label), num(value, 'span', 'v')]); }
+  function rows(items) { return el('div', 'rows', items); }
+  function entry(label, title, note) {
+    return el('div', 'entry', [label && el('div', 'k', label), el('div', 't', title), note && el('div', 'note', note)]);
   }
-  function card(label, title, note, extra) {
-    return el('div', 'card' + (extra ? ' ' + extra : ''), [label && el('div', 'label', label), el('div', 'title', title), note && el('div', 'note', note)]);
+  function chart(values, labels, peak, sparse) {
+    var max = Math.max.apply(null, values.concat([1]));
+    var bars = el('div', 'chart', values.map(function (v, i) {
+      var b = el('div', 'bar' + (i === peak ? ' peak' : '')); b.style.height = Math.max(1, Math.round(v / max * 100)) + '%'; return b;
+    }));
+    var axis = el('div', 'axis' + (sparse ? ' sparse' : ''), labels.map(function (l) { return el('span', '', l); }));
+    return el('div', '', [bars, axis]);
   }
 
   var slides = [];
-  function add(scheme, shape, kicker, kids) {
-    slides.push(el('section', 'slide s-' + scheme + ' shape-' + shape, [el('div', 'kicker', kicker)].concat(kids)));
-  }
+  function add(kind, kids) { slides.push(el('section', 'slide' + (kind ? ' ' + kind : ''), kids)); }
+  var since = meta.range_start || '1 January';
+  var tools = meta.tools || [];
 
   // Cover
-  add('ink', 'a', 'Your year with Claude', [
-    el('h1', 'head xl rise', 'Claude Wrapped'),
-    el('div', 'giant rise', String(meta.year || '')),
-    el('p', 'lede push', [meta.name ? meta.name + '. ' : '', (meta.range_start || '1 January') + ' to ' + (meta.range_end || 'today') + '.']),
-    el('p', 'small', 'Tap or use the arrow keys to continue.')
+  add('field low', [
+    device(),
+    el('h1', '', 'AI Wrapped'),
+    el('div', 'giant', String(meta.year || '')),
+    el('p', 'lede push', [meta.name ? meta.name + '. ' : '', since + ' to ' + (meta.range_end || 'today') + '.']),
+    has(tools) && el('p', 'small', 'Covers ' + list(tools) + '.'),
+    lockup()
   ]);
 
   var V = D.volume;
   if (V && has(V.conversations)) {
-    add('flame', 'a', 'The volume', [
-      num(V.conversations, 'div', 'giant rise' + (String(V.conversations).length > 3 ? ' long' : '')),
-      el('p', 'lede rise', 'conversations since ' + (meta.range_start || '1 January') + '.'),
-      el('div', 'stats push', [
-        has(V.messages) && stat(V.messages, 'messages exchanged'),
-        has(V.active_days) && stat(V.active_days, 'active days'),
-        has(V.words_typed) && stat(V.words_typed, 'words you typed', true)
+    add('', [
+      num(V.conversations, 'div', 'giant' + (String(V.conversations).length > 3 ? ' long' : '')),
+      el('p', 'lede', 'conversations with AI since ' + since + '.'),
+      el('div', 'push'),
+      rows([
+        has(V.messages) && row('Messages exchanged', V.messages),
+        has(V.words_typed) && row('Words you typed', V.words_typed),
+        has(V.active_days) && row('Active days', V.active_days)
       ])
     ]);
-    if (has(V.months) && V.busiest_month) {
-      var peakM = V.months.indexOf(Math.max.apply(null, V.months));
-      add('chalk', 'none', 'Month by month', [
-        el('h2', 'head rise', V.busiest_month.label + ' was your busiest month.'),
-        el('p', 'lede rise', fmt(V.busiest_month.count) + ' conversations started.'),
-        el('div', 'push'), chart(V.months, MONTHS, peakM),
-        V.busiest_day && el('p', 'small', 'Busiest single day: ' + V.busiest_day.label + ', with ' + fmt(V.busiest_day.count) + ' messages sent.')
-      ]);
-    }
+  }
+
+  var B = D.by_tool;
+  if (has(B) && B.length > 1) {
+    add('', [
+      el('h2', '', B[0].name + ' took ' + B[0].share + '% of your conversations.'),
+      el('div', 'push'),
+      rows(B.slice(0, 6).map(function (t) {
+        var fill = el('i'); fill.style.width = Math.max(1, t.share || 0) + '%';
+        return el('div', 'row', [el('span', 'k', t.name + ', ' + fmt(t.conversations) + ' conversations'), el('span', 'v', (t.share || 0) + '%'), el('span', 'track', fill)]);
+      }))
+    ]);
+  }
+
+  if (V && has(V.months) && V.busiest_month) {
+    var peakM = V.months.indexOf(Math.max.apply(null, V.months));
+    add('', [
+      el('h2', '', V.busiest_month.label + ' was your busiest month.'),
+      el('p', 'lede', fmt(V.busiest_month.count) + ' conversations started.'),
+      el('div', 'push'), chart(V.months, MONTHS, peakM),
+      V.busiest_day && el('p', 'small', 'Busiest single day: ' + V.busiest_day.label + ', with ' + fmt(V.busiest_day.count) + ' messages sent.')
+    ]);
   }
 
   var T = D.time;
   if (T && has(T.hours)) {
-    var labs = T.hours.map(function (_, i) { return i % 6 === 0 ? hour(i) : ''; });
-    add('iris', 'none', 'Your rhythm', [
-      el('h2', 'head rise', (T.peak_weekday || '') + 's at ' + hour(T.peak_hour || 0) + '.'),
-      el('p', 'lede rise', 'Your most active day and hour.'),
-      el('div', 'push'), chart(T.hours, labs, T.peak_hour),
-      el('div', 'stats', [
-        has(T.longest_streak) && stat(T.longest_streak, 'day streak, your longest'),
-        T.latest_night && stat(T.latest_night.time, 'latest night, ' + T.latest_night.date)
+    add('', [
+      el('h2', '', 'You were most active on ' + (T.peak_weekday || '') + 's at ' + hour(T.peak_hour || 0) + '.'),
+      el('div', 'push'), chart(T.hours, ['12 am', '6 am', '12 pm', '6 pm'], T.peak_hour, true),
+      rows([
+        has(T.longest_streak) && row('Longest streak, in days', T.longest_streak),
+        T.latest_night && row('Latest night, ' + T.latest_night.date, T.latest_night.time)
       ])
     ]);
   }
 
   if (has(D.topics)) {
     var top = D.topics.slice(0, 5);
-    var maxShare = Math.max.apply(null, top.map(function (t) { return t.share || 0; }).concat([1]));
-    add('sun', 'none', 'Top topics', [
-      el('h2', 'head rise', 'What you talked about most.'),
-      el('ol', 'rank rise', top.map(function (t, i) {
-        var fill = el('i'); fill.style.width = Math.round((t.share || 0) / maxShare * 100) + '%';
-        return el('li', '', [el('span', 'n', i + 1), el('span', 't', t.label), el('span', 'v', has(t.share) ? t.share + '%' : ''), el('span', 'track', fill)]);
+    add('', [
+      el('h2', '', top[0].label + ' led your year.'),
+      rows(top.map(function (t, i) {
+        return el('div', 'row rank', [el('span', 'n', i + 1), el('span', 't', t.label), el('span', 'v', has(t.share) ? t.share + '%' : '')]);
       })),
       D.breakout && el('div', 'push'),
-      D.breakout && card('Breakout topic', D.breakout.label, D.breakout.note)
+      D.breakout && el('p', 'small', 'Breakout topic: ' + D.breakout.label + '. ' + (D.breakout.note || ''))
     ]);
   }
 
-  var K = D.tools;
-  if (K && (has(K.skills) || has(K.outputs))) {
-    add('mint', 'd', 'Tools and outputs', [
-      el('h2', 'head rise', 'What you reached for, and what you made.'),
-      el('div', 'stats rise', (K.outputs || []).slice(0, 4).map(function (o) { return stat(o.count, o.label); })),
-      has(K.skills) && el('div', 'cards rise', [card('Most used tools', K.skills.slice(0, 3).map(function (s) { return s.name; }).join(', '),
-        K.skills.slice(0, 3).map(function (s) { return fmt(s.count) + ' uses'; }).join(', '))])
+  var K = D.made;
+  if (K && (has(K.outputs) || has(K.features))) {
+    var outs = (K.outputs || []).slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 4);
+    add('', [
+      el('h2', '', has(outs) ? fmt(outs[0].count) + ' ' + outs[0].label + ', more than anything else you made.' : 'The features you used most.'),
+      has(outs) && rows(outs.map(function (o) { return row(o.label.charAt(0).toUpperCase() + o.label.slice(1), o.count); })),
+      has(K.features) && el('div', 'push'),
+      has(K.features) && el('p', 'small', 'Most used features: ' + list(K.features.slice(0, 3).map(function (s) { return s.name + ' (' + fmt(s.count) + ')'; })) + '.')
     ]);
   }
 
   var S = D.style;
   if (S && (has(S.opening_words) || has(S.please) || has(S.thanks))) {
     var open = (S.opening_words || [])[0];
-    add('ink', 'c', 'Your style', [
-      open && el('h2', 'head rise', 'You opened with “' + open.word + '” ' + fmt(open.count) + ' times.'),
-      has(S.repeated_instruction) && card('Most repeated instruction', S.repeated_instruction, null, 'quote rise'),
-      el('div', 'stats push', [
-        has(S.please) && stat(S.please, 'times you said please'),
-        has(S.thanks) && stat(S.thanks, 'times you said thanks'),
-        has(S.corrections) && stat(S.corrections, 'times you corrected Claude, roughly', true)
+    add('', [
+      open && el('h2', '', 'You opened with “' + open.word + '” ' + fmt(open.count) + ' times.'),
+      has(S.repeated_instruction) && el('p', 'lede', 'Your most repeated instruction: “' + S.repeated_instruction + '”'),
+      el('div', 'push'),
+      rows([
+        has(S.please) && row('Times you said please', S.please),
+        has(S.thanks) && row('Times you said thanks', S.thanks),
+        has(S.corrections) && row('Corrections you made, roughly', S.corrections)
       ])
     ]);
   }
 
   var A = D.archetype;
   if (A && has(A.name)) {
-    add('flame', 'a', 'Your Claude persona', [
-      el('h2', 'head xl rise', A.name),
-      el('p', 'lede rise', A.description || ''),
+    add('field', [
+      el('p', 'small', 'Your AI persona'),
+      el('h2', 'xl', A.name),
+      el('p', 'lede', A.description || ''),
       has(A.top_genre) && el('div', 'push'),
-      has(A.top_genre) && el('span', 'tag', 'Top request type: ' + A.top_genre)
+      has(A.top_genre) && rows([row('Most common request', A.top_genre)])
     ]);
   }
 
-  if (has(D.best)) add('chalk', 'none', 'Best interactions', [
-    el('h2', 'head rise', 'The awards.'),
-    el('div', 'cards rise', D.best.slice(0, 4).map(function (b) { return card(b.award, b.title, b.note); }))
+  if (has(D.best)) add('', [
+    el('h2', '', D.best.slice(0, 4).length + ' chats earned an award.'),
+    el('div', 'entries', D.best.slice(0, 4).map(function (b) { return entry(b.award, b.title, b.note); }))
   ]);
 
-  if (has(D.quotes)) add('iris', 'a', 'Top quotes', [
-    el('div', 'cards rise', D.quotes.slice(0, 3).map(function (q) {
-      return card(q.who || 'You', q.text, q.context, 'quote');
+  if (has(D.quotes)) add('dark', [
+    el('div', 'entries', D.quotes.slice(0, 3).map(function (q) {
+      return entry([q.who || 'You', q.context ? ', ' + q.context : ''].join(''), '“' + q.text + '”');
     }))
   ]);
 
-  if (has(D.learnings)) add('mint', 'none', 'Best learnings', [
-    el('h2', 'head rise', 'What stuck.'),
-    el('div', 'cards rise', D.learnings.slice(0, 4).map(function (l) { return card(l.label, l.title, l.note); }))
+  if (has(D.learnings)) add('', [
+    el('h2', '', D.learnings.slice(0, 4).length + ' lessons from the year.'),
+    el('div', 'entries', D.learnings.slice(0, 4).map(function (l) { return entry(l.label, l.title, l.note); }))
   ]);
 
   var X = D.extremes;
-  if (X && (X.first_chat || X.longest_chat)) add('sun', 'none', 'Firsts and extremes', [
-    el('div', 'cards rise', [
-      X.first_chat && card('First chat of the year', X.first_chat.title, X.first_chat.date),
-      X.longest_chat && card('Longest chat', X.longest_chat.title, fmt(X.longest_chat.messages) + ' messages'),
-      has(X.shortest_question) && card('Shortest question', X.shortest_question, null, 'quote'),
-      has(X.longest_message_words) && card('Longest message', fmt(X.longest_message_words) + ' words', 'in a single message from you')
+  if (X && (X.first_chat || X.longest_chat)) add('', [
+    X.first_chat && el('h2', '', 'Your first chat of the year was on ' + X.first_chat.date + '.'),
+    el('div', 'entries', [
+      X.first_chat && entry('First chat', X.first_chat.title),
+      X.longest_chat && entry('Longest chat, ' + fmt(X.longest_chat.messages) + ' messages', X.longest_chat.title),
+      has(X.shortest_question) && entry('Shortest question', '“' + X.shortest_question + '”'),
+      has(X.longest_message_words) && entry('Longest message you sent', fmt(X.longest_message_words) + ' words')
     ])
   ]);
 
-  // Closing
-  var lines = ['Claude Wrapped ' + (meta.year || '')];
+  // Close
+  var lines = ['AI Wrapped ' + (meta.year || '')];
   if (V && has(V.conversations)) lines.push(fmt(V.conversations) + ' conversations');
   if (V && has(V.active_days)) lines.push(fmt(V.active_days) + ' active days');
   if (has(D.topics)) lines.push('Top topic: ' + D.topics[0].label);
   if (A && has(A.name)) lines.push('Persona: ' + A.name);
   var copy = el('button', 'action', 'Copy summary'); copy.type = 'button';
-  var replay = el('button', 'action', 'Replay'); replay.type = 'button';
-  add('ink', 'a', 'That is a wrap', [
-    el('h2', 'head xl rise', (D.closing && D.closing.line) || 'See you next year.'),
-    el('div', 'stats rise', [
-      V && has(V.conversations) && stat(V.conversations, 'conversations'),
-      V && has(V.active_days) && stat(V.active_days, 'active days'),
-      has(D.topics) && stat(D.topics[0].label, 'top topic', true)
+  var replay = el('button', 'action quiet', 'Replay'); replay.type = 'button';
+  add('field low', [
+    device(),
+    el('h2', 'xl', (D.closing && D.closing.line) || 'Same time next year.'),
+    rows([
+      V && has(V.conversations) && row('Conversations', V.conversations),
+      V && has(V.active_days) && row('Active days', V.active_days),
+      has(D.topics) && row('Top topic', D.topics[0].label)
     ]),
+    el('div', 'actions', [copy, replay]),
     el('div', 'push'),
-    el('div', 'actions', [copy, replay])
+    lockup()
   ]);
 
   // Mount and navigate
   var reel = document.getElementById('reel'), bars = document.getElementById('bars');
-  var prev = document.getElementById('prev'), next = document.getElementById('next');
-  var dock = document.getElementById('dock'), story = document.getElementById('story');
+  var prev = document.getElementById('prev'), next = document.getElementById('next'), dock = document.getElementById('dock');
   slides.forEach(function (s) { reel.append(s); bars.append(el('i')); });
-  document.getElementById('note').textContent = meta.sample ? 'Sample data' : (meta.estimated ? 'Estimated from a sample of chats' : '');
+  document.getElementById('note').textContent = meta.sample ? 'Sample data' : (meta.estimated ? 'Estimate from a sample of chats' : '');
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var current = -1;
 
   function countUp(node) {
-    var target = Number(node.dataset.count), t0 = performance.now(), ms = 900;
+    var target = Number(node.dataset.count), t0 = performance.now(), ms = 800;
     (function tick(now) {
       var p = Math.min(1, (now - t0) / ms), eased = 1 - Math.pow(1 - p, 3);
       node.textContent = fmt(Math.round(target * eased));
@@ -335,9 +344,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   function setActive(i) {
     if (i === current || i < 0 || i >= slides.length) return;
     current = i;
-    slides.forEach(function (s, n) { s.classList.toggle('live', n === i); });
     Array.prototype.forEach.call(bars.children, function (b, n) { b.classList.toggle('on', n <= i); });
-    var fg = getComputedStyle(slides[i]).getPropertyValue('--fg');
+    var fg = slides[i].classList.contains('dark') ? '#FFFFFF' : '#0F0F0F';
     bars.style.color = fg; dock.style.color = fg;
     prev.disabled = i === 0; next.disabled = i === slides.length - 1;
     if (!calm) slides[i].querySelectorAll('[data-count]').forEach(countUp);
@@ -365,10 +373,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   window.addEventListener('resize', function () { reel.scrollTo({ left: current * reel.clientWidth }); });
   replay.addEventListener('click', function () { go(0); });
   copy.addEventListener('click', function () {
-    var text = lines.join('\n');
     var done = function () { copy.textContent = 'Copied'; };
     var fail = function () { copy.textContent = 'Copy not available'; };
-    try { navigator.clipboard.writeText(text).then(done, fail); } catch (err) { fail(); }
+    try { navigator.clipboard.writeText(lines.join('\n')).then(done, fail); } catch (err) { fail(); }
   });
   setActive(0);
 })();

@@ -12,6 +12,7 @@ A complete example is in `examples/sample-wrapped.json` at the repository root.
 | `year` | number | For example `2026`. |
 | `range_start` | string | For example `1 January 2026`. |
 | `range_end` | string | For example `3 December 2026`. |
+| `tools` | array of strings | The AI tools covered, largest first. Shown on the cover. |
 | `estimated` | boolean | `true` when built from a sample of chats. Labels every slide. |
 | `sample` | boolean | `true` only for invented demonstration data. |
 | `source` | string | Where the data came from. |
@@ -40,11 +41,15 @@ A complete example is in `examples/sample-wrapped.json` at the repository root.
 
 `breakout`: `{ "label": "...", "note": "..." }` or `null`.
 
-## tools
+## by_tool
 
-`skills`: up to 3 of `{ "name": "Web search", "count": 912 }`.
+One entry per AI tool, largest first: `{ "name": "Claude", "conversations": 912, "messages": 15120, "share": 71 }`. `share` is the whole number percentage of conversations. The slide appears only when there are 2 or more tools.
+
+## made
 
 `outputs`: up to 4 of `{ "label": "emails drafted", "count": 386 }`.
+
+`features`: up to 3 of `{ "name": "Web search", "count": 912 }`, the tool features the assistants used most.
 
 ## style
 
@@ -77,3 +82,25 @@ A complete example is in `examples/sample-wrapped.json` at the repository root.
 ## closing
 
 `{ "line": "Same time next year." }`
+
+# Generic export format: ai-wrapped-v1
+
+Convert the export of any AI tool the analyser does not recognise into this shape, then pass it to `analyse_exports.py`.
+
+```json
+{
+  "format": "ai-wrapped-v1",
+  "tool": "Copilot",
+  "conversations": [
+    {
+      "title": "Fix the spreadsheet macro",
+      "messages": [
+        { "role": "user", "text": "Why does this macro fail?", "time": "2026-03-04T09:00:00Z" },
+        { "role": "assistant", "text": "The range is wrong.", "time": "2026-03-04T09:00:20Z" }
+      ]
+    }
+  ]
+}
+```
+
+`role` is `user` or `assistant`. `time` is an ISO 8601 string or a Unix timestamp, and every message needs one, because undated messages are skipped. A conversation may carry its own `tool` to mix several tools in one file.

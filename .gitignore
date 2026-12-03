@@ -7,6 +7,7 @@ wrapped-work/
 wrapped.json
 wrapped.draft.json
 digest.json
-claude-wrapped.html
+ai-wrapped.html
+MyActivity.json
 __pycache__/
 .DS_Store
