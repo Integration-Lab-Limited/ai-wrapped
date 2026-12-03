@@ -8,7 +8,8 @@ came from, keeps messages dated from 1 January of the chosen year, and writes:
   digest.json         titles and candidate quotes for the assistant to judge
 
 Formats read: Claude export, ChatGPT export, Gemini activity from Google
-Takeout, and the generic ai-wrapped-v1 format for any other tool.
+Takeout, Grok export, Perplexity exports, and the generic ai-wrapped-v1 format
+for any other tool.
 
 Everything runs locally. Nothing is sent anywhere.
 
@@ -79,6 +80,11 @@ def parse_time(value):
     """Return an aware UTC datetime from an ISO string or epoch number."""
     if value is None or value == "":
         return None
+    if isinstance(value, dict):
+        inner = value.get("$date", value.get("$numberLong"))
+        if isinstance(inner, str) and inner.lstrip("-").isdigit():
+            inner = int(inner)
+        return parse_time(inner)
     if isinstance(value, (int, float)):
         seconds = value / 1000 if value > 1e11 else value
         try:
@@ -127,7 +133,48 @@ def read_claude(data):
             extras = len(msg.get("attachments") or []) + len(msg.get("files") or [])
             messages.append(message(role, text, parse_time(msg.get("created_at")), features, extras,
                                     built_outputs(blocks)))
-        yield {"title": conv.get("name"), "messages": messages}
+        yield {"title": conv.get("name") or conv.get("title"), "messages": messages}
+
+
+def read_grok(data):
+    """grok.com account export, prod-grok-backend.json. Each item wraps a conversation and its responses."""
+    for item in data.get("conversations") or []:
+        if not isinstance(item, dict):
+            continue
+        conv = item.get("conversation") or {}
+        fallback = parse_time(conv.get("create_time"))
+        messages = []
+        for wrapped in item.get("responses") or []:
+            resp = wrapped.get("response", wrapped) if isinstance(wrapped, dict) else None
+            if not isinstance(resp, dict):
+                continue
+            role = "human" if str(resp.get("sender") or "").lower() in HUMAN_ROLES else "assistant"
+            images = resp.get("generated_image_urls") or []
+            files = resp.get("file_attachments") or []
+            text = resp.get("message") if isinstance(resp.get("message"), str) else ""
+            if not text.strip() and not images and not files:
+                continue
+            messages.append(message(role, text, parse_time(resp.get("create_time")) or fallback,
+                                    ["Image generation"] if images else (), len(files)))
+        yield {"title": conv.get("title"), "messages": messages}
+
+
+def read_steps(data):
+    """Perplexity threads saved by a third party exporter as steps. These carry no dates."""
+    for thread in data:
+        if not isinstance(thread, dict):
+            continue
+        fallback = parse_time(thread.get("created_at") or thread.get("createdTime") or thread.get("updated_at"))
+        messages = []
+        for step in thread.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            when = parse_time(step.get("created_at") or step.get("updated_datetime")) or fallback
+            if isinstance(step.get("query_str"), str) and step["query_str"].strip():
+                messages.append(message("human", step["query_str"], when))
+            if isinstance(step.get("final_response"), str) and step["final_response"].strip():
+                messages.append(message("assistant", step["final_response"], when))
+        yield {"title": thread.get("title"), "messages": messages}
 
 
 def read_chatgpt(data):
@@ -198,6 +245,8 @@ def read_generic(data):
     for conv in conversations or []:
         if not isinstance(conv, dict):
             continue
+        fallback = parse_time(conv.get("createdTime") or conv.get("created_at") or conv.get("create_time")
+                              or conv.get("lastModifiedTime") or conv.get("updated_at"))
         messages = []
         for msg in conv.get("messages") or []:
             if not isinstance(msg, dict):
@@ -210,16 +259,28 @@ def read_generic(data):
             else:
                 continue
             text = msg.get("text") if isinstance(msg.get("text"), str) else msg.get("content")
-            when = parse_time(msg.get("time") or msg.get("created_at") or msg.get("timestamp"))
+            when = parse_time(msg.get("time") or msg.get("created_at") or msg.get("timestamp")) or fallback
             messages.append(message(role, text if isinstance(text, str) else "", when))
-        yield {"title": conv.get("title") or conv.get("name"),
+        first = next((m["text"] for m in messages if m["role"] == "human" and m["text"]), "")
+        yield {"title": conv.get("title") or conv.get("name") or clip(first, 60),
                "tool": conv.get("tool") or conv.get("source"), "messages": messages}
 
 
 def detect(data):
     """Return (tool name, reader) for a parsed JSON document, or None."""
-    if isinstance(data, dict) and isinstance(data.get("conversations"), list):
-        return data.get("tool") or "Other AI tool", read_generic
+    if isinstance(data, dict):
+        convs = data.get("conversations")
+        if isinstance(convs, list) and convs and isinstance(convs[0], dict) and "responses" in convs[0]:
+            return "Grok", read_grok
+        if isinstance(data.get("chat_messages"), list):
+            # A single thread in one file, as some Perplexity exporters write it.
+            source = str(data.get("source") or "").lower()
+            return ("Perplexity" if "perplexity" in source else data.get("tool") or "Claude"), lambda d: read_claude([d])
+        if isinstance(data.get("threads"), list) and data["threads"]:
+            found = detect(data["threads"])
+            return (found[0], lambda d, reader=found[1]: reader(d["threads"])) if found else None
+        if isinstance(convs, list):
+            return data.get("tool") or "Other AI tool", read_generic
     if not isinstance(data, list) or not data:
         return None
     sample = next((item for item in data if isinstance(item, dict)), None)
@@ -232,8 +293,11 @@ def detect(data):
     if "header" in sample and "time" in sample and "title" in sample:
         header = str(sample.get("header") or "")
         return ("Gemini" if "Gemini" in header or "Bard" in header else header or "Google"), read_gemini
+    if "steps" in sample:
+        return "Perplexity", read_steps
     if "messages" in sample:
-        return sample.get("tool") or "Other AI tool", read_generic
+        perplexity = "isArchived" in sample or "lastModifiedTime" in sample
+        return sample.get("tool") or ("Perplexity" if perplexity else "Other AI tool"), read_generic
     return None
 
 

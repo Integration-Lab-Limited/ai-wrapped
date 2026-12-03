@@ -6,6 +6,12 @@ AI Wrapped builds a year in review of your conversations with AI tools, as a tap
 
 This is an independent project. It is not made or endorsed by Anthropic, OpenAI, Google, Microsoft or Spotify.
 
+## Quick start
+
+1. Add the plugin to Claude, using the steps under Install.
+2. Download your data from each AI tool you use. Each tool offers this in its settings.
+3. Start a chat, attach the files, and say: **Make my AI Wrapped.**
+
 ## What you get
 
 A single HTML file with up to 16 slides. Each slide has 1 purpose and its own animated picture:
@@ -39,7 +45,11 @@ Open `examples/sample-story.html` in a browser to see it with invented sample da
 | Claude | Data export .zip | Tested on synthetic data in the export's shape |
 | ChatGPT | Data export .zip | Tested on synthetic data in the export's shape |
 | Gemini | Gemini Apps activity from Google Takeout, as JSON | Tested on synthetic data in the export's shape |
+| Grok | grok.com account data download | Tested on synthetic data in the export's shape |
+| Perplexity | JSON from its data request, or from an exporter tool | Tested on synthetic data in 3 reported shapes |
 | Any other tool | Export converted to the generic format | See `references/data-schema.md` |
+
+Grok and Perplexity do not publish their export formats, so those readers follow what people who opened real exports have reported. Grok used inside the X app is not in the grok.com download. Perplexity has no bulk export in the app, and some of its exports carry no dates, in which case those threads are skipped.
 
 Export formats change. If a real export is not recognised, please open an issue with the structure of the file, not its contents.
 

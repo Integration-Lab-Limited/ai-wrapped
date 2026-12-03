@@ -1,6 +1,6 @@
 ---
 name: ai-wrapped
-description: Builds an AI Wrapped, a tap through HTML story of the user's year with AI tools from 1 January, covering volume, the split between tools, rhythm, top topics, style, best interactions, top quotes and learnings. Works from data exports of Claude, ChatGPT, Gemini or any other AI tool, alone or combined. Use when the user asks for "AI Wrapped", "my AI Wrapped", "wrap my year with AI", "my AI year in review" or "AI usage recap", or uploads one or more AI tool exports and asks for a recap.
+description: Builds an AI Wrapped, a tap through HTML story of the user's year with AI tools from 1 January, covering volume, the split between tools, rhythm, top topics, style, best interactions, top quotes and learnings. Works from data exports of Claude, ChatGPT, Gemini, Grok, Perplexity or any other AI tool, alone or combined. Use when the user asks for "AI Wrapped", "my AI Wrapped", "wrap my year with AI", "my AI year in review" or "AI usage recap", or uploads one or more AI tool exports and asks for a recap.
 ---
 
 # AI Wrapped
@@ -27,6 +27,8 @@ Ask which AI tools the user wants included, then check what they have supplied. 
 | Claude | The data export .zip, or its `conversations.json` |
 | ChatGPT | The data export .zip, or its `conversations.json` |
 | Gemini | The Gemini Apps activity from Google Takeout, in JSON format |
+| Grok | The grok.com account data download, or its `prod-grok-backend.json` |
+| Perplexity | The JSON from Perplexity's data request, or thread JSON saved by an exporter tool |
 | Any other tool | Its export converted to the generic format in `references/data-schema.md` |
 
 Each tool's export is requested from that tool's own settings and usually arrives by email. Menu names change, so if the user needs steps, check the tool's current help page instead of reciting them from memory.
@@ -54,7 +56,13 @@ It prints the count for each tool and writes 2 files:
 
 Tell the user the count for each tool so they can confirm nothing is missing. Do not load a raw export into context in full, because it is usually far too large. To verify a detail, search the file with a short script.
 
-Limits to state where they apply: Gemini activity lists single prompts, so the analyser groups prompts less than 30 minutes apart into one conversation. Messages with no date are skipped and counted in `digest.json`.
+Limits to state where they apply:
+
+- Gemini activity lists single prompts, so the analyser groups prompts less than 30 minutes apart into one conversation.
+- The Grok download covers grok.com. Grok used inside the X app is stored with the X account and is not in that file.
+- Perplexity has no bulk export in the app. Its data request can take weeks, and its messages may carry only the thread's date, in which case every message in a thread is counted at that date and the time of day statistics for Perplexity are unreliable. Thread files with no dates at all are skipped and reported.
+
+ Messages with no date are skipped and counted in `digest.json`.
 
 ## Step 2, Path B: Estimate from past chats
 
