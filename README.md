@@ -60,11 +60,9 @@ AI Wrapped is packaged as a plugin for Claude, which does the analysis. The data
 In Claude Code:
 
 ```
-/plugin marketplace add OWNER/ai-wrapped
+/plugin marketplace add Integration-Lab-Limited/ai-wrapped
 /plugin install ai-wrapped@ai-wrapped
 ```
-
-Replace `OWNER` with the GitHub account that hosts this repository.
 
 In the Claude apps, add this repository as a plugin marketplace where your plan allows plugins, then install `ai-wrapped` from it.
 
