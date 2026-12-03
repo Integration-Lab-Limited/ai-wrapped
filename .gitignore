@@ -11,3 +11,7 @@ ai-wrapped.html
 MyActivity.json
 __pycache__/
 .DS_Store
+
+# Synthetic test files are safe to commit
+!dev/fixtures/
+!dev/fixtures/*
