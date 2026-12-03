@@ -27,7 +27,7 @@ A single HTML file with up to 17 slides, each with its own animated picture:
 - A closing summary you can copy
 - An invitation from Integration Lab Services
 
-Between slides, particles gather into a turning orb and burst into the next slide. People who have reduced motion switched on see every slide at rest.
+One school of particles runs through the whole story. Between slides it pulls into a turning orb, opens into an icon for the slide it arrives at, such as a speech bubble, a podium, a clock or a trophy, and then settles beside the controls. People who have reduced motion switched on see every slide at rest.
 
 Every slide has a share button, like the share icon on an iPhone. One tap opens the system share sheet with the slide as a 1080 by 1920 PNG, the size used by Instagram, Facebook and LinkedIn stories, with the Integration Lab mark in the footer.
 

@@ -248,12 +248,13 @@ a.action { display: inline-block; text-decoration: none; }
 .slide:not(.dark) .caret { background: var(--black); }
 .type .off { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .anim .slide:not(.played) [data-a], .anim .slide:not(.played) .type { visibility: hidden; }
+  .anim .slide:not(.played) .body, .anim .slide:not(.played) [data-a], .anim .slide:not(.played) .type { visibility: hidden; }
+  .anim .dock .note { padding-left: 46px; }
   .anim .slide:not(.played) .rows::before, .anim .slide:not(.played) .entries::before { transform: scaleX(0); }
   .anim .slide:not(.played) .device path { opacity: 0; }
   .anim .slide:not(.played) .w > span { transform: translateY(118%); }
   .anim .slide:not(.played) .giant { visibility: hidden; }
-  .anim .slide:not(.played) .mosaic i { transform: scale(0); }
+  .anim .slide:not(.lit) .mosaic i { transform: scale(0); }
   .anim .slide:not(.played) .focus::before, .anim .slide:not(.played) .focus::after { opacity: 0; }
 
   .anim .slide.played [data-a] { animation: .7s cubic-bezier(.2, .7, .1, 1) var(--d, 0ms) both; }
@@ -265,7 +266,7 @@ a.action { display: inline-block; text-decoration: none; }
   .anim .slide.played .rows::before, .anim .slide.played .entries::before { animation: draw .6s cubic-bezier(.7, 0, .2, 1) var(--d, 0ms) both; }
   .anim .slide.played .w > span { animation: word .95s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms) both; }
   .anim .slide.played .od > span { animation: roll 1.5s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms) both; }
-  .anim .slide.played .mosaic i { animation: tile .45s cubic-bezier(.2, .7, .1, 1) var(--d, 0ms) both; }
+  .anim .slide.lit .mosaic i { animation: tile .45s cubic-bezier(.2, .7, .1, 1) var(--d, 0ms) both; }
   .anim .slide.played .focus::before { animation: snap-a .5s cubic-bezier(.16, 1, .3, 1) 1.25s both; }
   .anim .slide.played .focus::after { animation: snap-b .5s cubic-bezier(.16, 1, .3, 1) 1.25s both; }
   .anim .slide.played .device .ma { animation: lock-a 1.1s cubic-bezier(.16, 1, .3, 1) .1s both; }
@@ -452,6 +453,40 @@ a.action { display: inline-block; text-decoration: none; }
     nodes: [[-.95, -.9, -.3, -.9], [-.3, -.9, -.3, -.45], [-.3, -.45, -.95, -.45], [-.95, -.45, -.95, -.9], [.3, -.9, .95, -.9], [.95, -.9, .95, -.45], [.95, -.45, .3, -.45], [.3, -.45, .3, -.9], [-.33, .42, .33, .42], [.33, .42, .33, .9], [.33, .9, -.33, .9], [-.33, .9, -.33, .42], [-.62, -.45, -.62, 0], [-.62, 0, .62, 0], [.62, 0, .62, -.45], [0, 0, 0, .42]],
     code: [[-.35, -.7, -.95, 0], [-.95, 0, -.35, .7], [.35, -.7, .95, 0], [.95, 0, .35, .7], [.16, -.85, -.16, .85]]
   };
+  function poly(points, closed) {
+    var out = [];
+    for (var i = 0; i < points.length - 1; i++) out.push([points[i][0], points[i][1], points[i + 1][0], points[i + 1][1]]);
+    if (closed) out.push([points[points.length - 1][0], points[points.length - 1][1], points[0][0], points[0][1]]);
+    return out;
+  }
+  function quad(x0, y0, x1, y1) { return poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true); }
+  // Part of a circle, in turns, starting at 3 o'clock and running clockwise.
+  function arc(cx, cy, r, from, to, steps) {
+    var points = [];
+    for (var i = 0; i <= steps; i++) { var a = (from + (to - from) * i / steps) * Math.PI * 2; points.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+    return poly(points, false);
+  }
+  function all() { return Array.prototype.concat.apply([], arguments); }
+  var cog = [];
+  for (var c = 0; c < 32; c++) { var ca = c / 32 * Math.PI * 2, cr = c % 4 < 2 ? .92 : .68; cog.push([Math.cos(ca) * cr, Math.sin(ca) * cr]); }
+  SHAPES.mark = all(poly([[-.8, -.8], [.2, -.8], [.2, -.44], [-.44, -.44], [-.44, .2], [-.8, .2]], true), poly([[.8, .8], [-.2, .8], [-.2, .44], [.44, .44], [.44, -.2], [.8, -.2]], true));
+  SHAPES.bubble = all(poly([[-.9, -.75], [.9, -.75], [.9, .35], [-.2, .35], [-.65, .88], [-.58, .35], [-.9, .35]], true), arc(-.42, -.2, .09, 0, 1, 6), arc(0, -.2, .09, 0, 1, 6), arc(.42, -.2, .09, 0, 1, 6));
+  SHAPES.podium = all(poly([[-.95, .85], [-.95, .1], [-.32, .1], [-.32, -.55], [.32, -.55], [.32, .35], [.95, .35], [.95, .85]], true), [[0, -.3, 0, .25], [-.12, -.18, 0, -.3]]);
+  SHAPES.calendar = all(quad(-.85, -.65, .85, .88), [[-.85, -.28, .85, -.28], [-.45, -.92, -.45, -.48], [.45, -.92, .45, -.48], [-.28, -.28, -.28, .88], [.28, -.28, .28, .88], [-.85, .3, .85, .3]]);
+  SHAPES.clock = all(arc(0, 0, .9, 0, 1, 40), [[0, 0, 0, -.58], [0, 0, .42, .24]]);
+  SHAPES.folder = all(poly([[-.9, -.62], [-.35, -.62], [-.2, -.38], [.9, -.38], [.9, .72], [-.9, .72]], true), [[-.9, -.12, .9, -.12]]);
+  SHAPES.cube = all(poly([[0, -.92], [.8, -.46], [.8, .46], [0, .92], [-.8, .46], [-.8, -.46]], true), [[0, 0, 0, .92], [0, 0, .8, -.46], [0, 0, -.8, -.46]]);
+  SHAPES.pencil = all(poly([[-.92, .92], [-.8, .45], [.45, -.8], [.8, -.45], [-.45, .8]], true), [[-.8, .45, -.45, .8], [.25, -.6, .6, -.25]]);
+  SHAPES.person = all(arc(0, -.42, .38, 0, 1, 22), poly([[-.82, .9], [-.82, .55], [-.45, .2], [.45, .2], [.82, .55], [.82, .9]], true));
+  SHAPES.trophy = all(poly([[-.5, -.88], [.5, -.88], [.42, -.1], [.15, .2], [.15, .55], [.45, .55], [.45, .88], [-.45, .88], [-.45, .55], [-.15, .55], [-.15, .2], [-.42, -.1]], true),
+    poly([[-.5, -.68], [-.88, -.68], [-.88, -.3], [-.45, -.18]], false), poly([[.5, -.68], [.88, -.68], [.88, -.3], [.45, -.18]], false));
+  SHAPES.quote = all(poly([[-.9, -.05], [-.9, .65], [-.2, .65], [-.2, -.05], [-.52, -.05], [-.34, -.7], [-.62, -.7]], true), poly([[.15, -.05], [.15, .65], [.85, .65], [.85, -.05], [.53, -.05], [.71, -.7], [.43, -.7]], true));
+  SHAPES.smile = all(arc(0, 0, .9, 0, 1, 40), [[-.32, -.38, -.32, -.1], [.32, -.38, .32, -.1]], arc(0, .05, .52, .06, .44, 14));
+  SHAPES.bolt = poly([[.22, -.95], [-.58, .1], [-.06, .1], [-.26, .95], [.58, -.2], [.06, -.2]], true);
+  SHAPES.chart = all(poly([[-.9, -.9], [-.9, .9], [.9, .9]], false), quad(-.62, .2, -.3, .9), quad(-.12, -.3, .2, .9), quad(.38, -.72, .7, .9));
+  SHAPES.gear = all(poly(cog, true), arc(0, 0, .32, 0, 1, 18));
+  SHAPES.gift = all(quad(-.75, -.2, .75, .9), quad(-.9, -.5, .9, -.2), [[0, -.5, 0, .9]], poly([[0, -.5], [-.5, -.95], [-.62, -.6]], true), poly([[0, -.5], [.5, -.95], [.62, -.6]], true));
+  SHAPES.plane = all(poly([[-.95, -.1], [.95, -.85], [.25, .9], [-.05, .25]], true), [[-.05, .25, .95, -.85]]);
   function shapeFor(label) {
     var t = String(label || '').toLowerCase();
     return /mail|message|letter/.test(t) ? 'mail' : /sheet|table|budget|tracker/.test(t) ? 'grid' : /diagram|page|chart|site|design|flow|slide/.test(t) ? 'nodes' : /code|script|app|tool|automation/.test(t) ? 'code' : 'doc';
@@ -476,13 +511,15 @@ a.action { display: inline-block; text-decoration: none; }
   var slides = [];
   function add(kind, kids) {
     var tiled = / tiled/.test(' ' + kind), party = / party/.test(' ' + kind);
-    slides.push(el('section', 'slide' + (kind ? ' ' + kind : ''), [tiled && mosaic(), party && el('canvas'), el('div', 'body', kids)]));
+    var slide = el('section', 'slide' + (kind ? ' ' + kind : ''), [tiled && mosaic(), party && el('canvas'), el('div', 'body', kids)]);
+    slide._icon = (/icon-(\w+)/.exec(kind) || [0, 'mark'])[1];
+    slides.push(slide);
   }
   var since = meta.range_start || '1 January';
   var tools = meta.tools || [];
 
   // Cover
-  add('field low', [
+  add('icon-mark field low', [
     device(),
     el('h1', '', 'AI Wrapped'),
     el('div', 'giant', String(meta.year || '')),
@@ -493,7 +530,7 @@ a.action { display: inline-block; text-decoration: none; }
 
   var V = D.volume;
   if (V && has(V.conversations)) {
-    add('', [
+    add('icon-bubble ', [
       num(V.conversations, 'div', 'giant focus' + (String(V.conversations).length > 3 ? ' long' : '')),
       el('p', 'lede', 'conversations with AI since ' + since + '.'),
       el('div', 'push'),
@@ -514,7 +551,7 @@ a.action { display: inline-block; text-decoration: none; }
         el('div', 'block', String(rank))
       ]);
     };
-    add('', [
+    add('icon-podium ', [
       el('h2', '', B[0].name + ' took ' + B[0].share + '% of your conversations.'),
       el('div', 'push'),
       el('div', 'podium', [place(B[1], 2), place(B[0], 1), place(B[2], 3)]),
@@ -525,7 +562,7 @@ a.action { display: inline-block; text-decoration: none; }
   // The year as 12 calendar pages.
   if (V && has(V.months) && V.busiest_month) {
     var peakM = V.months.indexOf(Math.max.apply(null, V.months)), maxM = Math.max.apply(null, V.months.concat([1]));
-    add('', [
+    add('icon-calendar ', [
       el('h2', '', V.busiest_month.label + ' was your busiest month.'),
       el('p', 'lede', fmt(V.busiest_month.count) + ' conversations started.'),
       el('div', 'push'),
@@ -560,7 +597,7 @@ a.action { display: inline-block; text-decoration: none; }
     dial.push(sv('g', { transform: 'rotate(' + turn + ' 100 100)' }, [sv('g', { class: 'sweep', style: '--rot:' + turn + 'deg' }, [
       sv('line', { x1: 100, y1: 106, x2: 100, y2: 76, stroke: '#0F0F0F', 'stroke-width': 3 }), sv('rect', { x: 96.5, y: 96.5, width: 7, height: 7, fill: '#0F0F0F' })
     ])]));
-    add('tight', [
+    add('icon-clock tight', [
       el('h2', '', 'You were most active on ' + (T.peak_weekday || '') + 's at ' + hour(peakH) + '.'),
       el('div', 'clock', [sv('svg', { viewBox: '0 0 200 200', 'aria-hidden': 'true' }, dial),
         el('span', 'lab l0', '12 am'), el('span', 'lab l1', '6 am'), el('span', 'lab l2', '12 pm'), el('span', 'lab l3', '6 pm')]),
@@ -575,7 +612,7 @@ a.action { display: inline-block; text-decoration: none; }
   // Topics as files in a cabinet drawer.
   if (has(D.topics)) {
     var top = D.topics.slice(0, 5);
-    add('tight', [
+    add('icon-folder tight', [
       el('h2', '', top[0].label + ' led your year.'),
       el('div', 'cabinet', top.map(function (t, i) {
         var f = el('div', 'folder' + (i ? '' : ' first'), [el('span', 'tab', 'No. ' + (i + 1)), el('div', 'face', [el('span', 't', t.label), has(t.share) ? num(t.share, 'span', 'v', '%') : null])]);
@@ -593,7 +630,7 @@ a.action { display: inline-block; text-decoration: none; }
     var outs = (K.outputs || []).slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 4);
     var cloud = has(outs) ? el('canvas', 'morph') : null;
     if (cloud) cloud._shapes = outs.map(function (o) { return shapeFor(o.label); });
-    add('tight', [
+    add('icon-cube tight', [
       has(K.unique_outputs) ? el('h2', '', ['You built ', num(K.unique_outputs), ' unique outputs.'])
         : el('h2', '', has(outs) ? fmt(outs[0].count) + ' ' + outs[0].label + ', more than anything else you made.' : 'The features you used most.'),
       cloud,
@@ -609,7 +646,7 @@ a.action { display: inline-block; text-decoration: none; }
     var open = (S.opening_words || [])[0], polite = [];
     if (has(S.please)) polite.push('please ' + fmt(S.please) + ' times');
     if (has(S.thanks)) polite.push('thanks ' + fmt(S.thanks) + ' times');
-    add('', [
+    add('icon-pencil ', [
       open && el('h2', '', 'You opened with “' + open.word + '” ' + fmt(open.count) + ' times.'),
       el('div', 'push'),
       el('div', 'thread', [
@@ -623,7 +660,7 @@ a.action { display: inline-block; text-decoration: none; }
 
   var A = D.archetype;
   if (A && has(A.name)) {
-    add('field tiled', [
+    add('icon-person field tiled', [
       el('p', 'small', 'Your AI persona'),
       el('h2', 'xl', A.name),
       el('p', 'lede', A.description || ''),
@@ -643,14 +680,14 @@ a.action { display: inline-block; text-decoration: none; }
       sv('polygon', { points: star.join(' '), fill: '#0F0F0F' })
     ]));
   }
-  if (has(D.best)) add('', [
+  if (has(D.best)) add('icon-trophy ', [
     el('h2', '', count(D.best.slice(0, 4).length, 'chat', 'chats') + ' earned a medal.'),
     el('div', 'awards', D.best.slice(0, 4).map(function (b, i) {
       return el('div', 'award', [medal(i === 0), el('div', 'txt', [el('div', 'k', b.award), el('div', 't', b.title), b.note && el('div', 'note', b.note)])]);
     }))
   ]);
 
-  if (has(D.quotes)) add('dark tiled', [
+  if (has(D.quotes)) add('icon-quote dark tiled', [
     el('div', 'entries', D.quotes.slice(0, 3).map(function (q) {
       return entry([q.who || 'You', q.context ? ', ' + q.context : ''].join(''), typed('“' + q.text + '”'));
     }))
@@ -658,7 +695,7 @@ a.action { display: inline-block; text-decoration: none; }
 
   // Funniest interaction, as a message that gets a laugh.
   var F = D.funniest;
-  if (F && (has(F.title) || has(F.text))) add('', [
+  if (F && (has(F.title) || has(F.text))) add('icon-smile ', [
     el('p', 'small', 'Funniest interaction' + (has(F.date) ? ', ' + F.date : '')),
     has(F.title) && el('h2', '', F.title),
     el('div', 'push'),
@@ -670,7 +707,7 @@ a.action { display: inline-block; text-decoration: none; }
 
   // Learning: the biggest lesson of the year, then the skills unlocked along the way.
   var L = D.biggest_learning, lessons = (D.learnings || []).slice(0, 3);
-  if ((L && has(L.title)) || has(lessons)) add('dark tiled tight', [
+  if ((L && has(L.title)) || has(lessons)) add('icon-bolt dark tiled tight', [
     L && has(L.title) && el('div', 'toast', 'Biggest learning of ' + (meta.year || 'the year')),
     L && has(L.title) ? el('h2', '', L.title) : el('h2', '', count(lessons.length, 'skill', 'skills') + ' unlocked this year.'),
     L && has(L.note) && el('p', 'small', L.note),
@@ -697,7 +734,7 @@ a.action { display: inline-block; text-decoration: none; }
     };
     var typicalChat = V && has(V.messages) && has(V.conversations) ? Math.round(V.messages / V.conversations) : 0;
     var typicalMsg = V && has(V.words_typed) && has(V.messages_sent) ? Math.round(V.words_typed / V.messages_sent) : 0;
-    add('tight', [
+    add('icon-chart tight', [
       X.first_chat && el('h2', '', 'Your first chat of the year was on ' + X.first_chat.date + '.'),
       has(marks) && el('div', 'timeline', [el('div', 'axisline'), el('div', 'ticks', MONTHNAMES.map(function (m) { return el('span', '', m.charAt(0).toUpperCase()); }))].concat(marks.map(function (m, i) {
         var pin = el('div', 'pin' + (i % 2 ? ' low' : '') + (m.at > .6 ? ' flip' : ''), [el('span', '', m.text), el('i')]);
@@ -711,7 +748,7 @@ a.action { display: inline-block; text-decoration: none; }
     ]);
   }
 
-  if (has(D.opportunities)) add('', [
+  if (has(D.opportunities)) add('icon-gear ', [
     el('h2', '', count(D.opportunities.slice(0, 3).length, 'thing', 'things') + ' worth turning into a system.'),
     el('div', 'entries', D.opportunities.slice(0, 3).map(function (o) { return entry(o.evidence, o.title, o.note); }))
   ]);
@@ -726,7 +763,7 @@ a.action { display: inline-block; text-decoration: none; }
   if (L && has(L.title)) lines.push('Biggest learning: ' + L.title);
   var copy = el('button', 'action', 'Copy summary'); copy.type = 'button';
   var replay = el('button', 'action quiet', 'Replay'); replay.type = 'button';
-  add('field party', [
+  add('icon-gift field party', [
     el('h2', 'xl', (D.closing && D.closing.line) || 'Same time next year.'),
     rows([
       V && has(V.conversations) && row('Conversations', V.conversations),
@@ -746,7 +783,7 @@ a.action { display: inline-block; text-decoration: none; }
       link = el('a', 'action', C.label || 'Talk to Integration Lab');
       link.href = C.url; link.target = '_blank'; link.rel = 'noopener';
     }
-    add('dark tiled', [
+    add('icon-plane dark tiled', [
       lockup(),
       el('h2', '', C.heading),
       has(C.body) && el('p', 'lede', C.body),
@@ -760,7 +797,7 @@ a.action { display: inline-block; text-decoration: none; }
   var reel = document.getElementById('reel'), bars = document.getElementById('bars');
   var prev = document.getElementById('prev'), next = document.getElementById('next'), dock = document.getElementById('dock');
   slides.forEach(function (s) {
-    var base = s.classList.contains('tiled') ? 750 : 0, n = 0, dark = s.classList.contains('dark');
+    var base = s.classList.contains('tiled') ? 120 : 0, n = 0, dark = s.classList.contains('dark');
     function tag(sel, kind, delay) {
       s.querySelectorAll(sel).forEach(function (node, i, all) { node.dataset.a = kind; node.style.setProperty('--d', Math.round(base + delay(i, all.length)) + 'ms'); });
     }
@@ -851,37 +888,44 @@ a.action { display: inline-block; text-decoration: none; }
     });
   }
   // ---------- particles ----------
-  var story = document.getElementById('story'), fx = document.getElementById('fx'), fxRun = 0, firstPlay = true;
+  var story = document.getElementById('story'), fx = document.getElementById('fx');
   function ease(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
-  // Between slides: particles gather into a turning orb, then burst outward as the next slide arrives.
-  function orb(target) {
-    if (!fx.getContext) return;
-    var w = story.clientWidth, h = story.clientHeight, ratio = Math.min(2, window.devicePixelRatio || 1), g = fx.getContext('2d');
-    fx.width = w * ratio; fx.height = h * ratio; g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    var dark = target.classList.contains('dark'), field = target.classList.contains('field');
-    var colours = dark ? ['#FFFFFF', '#78D6FA'] : field ? ['#0F0F0F', '#FFFFFF'] : ['#0F0F0F', '#78D6FA'];
-    var R = Math.min(w, h) * .17, cx = w / 2, cy = h * .44, run = ++fxRun, t0 = null;
-    var parts = sphere(260).map(function (q, i) {
-      var a = Math.random() * 6.283, far = Math.max(w, h) * (.55 + Math.random() * .5);
-      return { q: q, sx: Math.random() * w, sy: Math.random() * h, ex: cx + Math.cos(a) * far, ey: cy + Math.sin(a) * far, c: colours[i % 3 ? 0 : 1], z: 1.8 + Math.random() * 2.6 };
-    });
-    requestAnimationFrame(function frame(now) {
-      if (run !== fxRun) return;
-      if (t0 === null) t0 = now;
-      var t = (now - t0) / 1000, spin = t * 6.5, cs = Math.cos(spin), sn = Math.sin(spin);
-      g.clearRect(0, 0, w, h);
-      parts.forEach(function (o) {
-        var x3 = o.q[0] * cs + o.q[2] * sn, z3 = -o.q[0] * sn + o.q[2] * cs, depth = .65 + .35 * (z3 + 1) / 2;
-        var ox = cx + x3 * R, oy = cy + (o.q[1] * .94 - z3 * .22) * R, x, y, alpha;
-        if (t < .42) { var k = ease(t / .42); x = o.sx + (ox - o.sx) * k; y = o.sy + (oy - o.sy) * k; alpha = .25 + .75 * k; }
-        else if (t < .62) { x = ox; y = oy; alpha = 1; }
-        else { var k2 = Math.min(1, (t - .62) / .5); k2 = k2 * k2; x = ox + (o.ex - ox) * k2; y = oy + (o.ey - oy) * k2; alpha = 1 - k2; }
-        g.globalAlpha = Math.max(0, alpha) * depth; g.fillStyle = o.c;
-        var z = o.z * depth; g.fillRect(x - z / 2, y - z / 2, z, z);
-      });
-      g.globalAlpha = 1;
-      if (t < 1.14) requestAnimationFrame(frame); else g.clearRect(0, 0, w, h);
-    });
+  // One school of particles lives for the whole story. Between slides it pulls into a turning orb,
+  // opens into the icon of the slide it arrives at, then settles beside the controls until the next move.
+  var school = { parts: [], points: null, t0: 0, w: 0, h: 0, colours: ['#0F0F0F', '#78D6FA'], running: false, frame: 0 }, COUNT = 250, ball = sphere(COUNT);
+  var ORB = .38, PARK = 1.05;
+  function fit() {
+    var w = story.clientWidth, h = story.clientHeight, ratio = Math.min(2, window.devicePixelRatio || 1);
+    if (w === school.w && h === school.h) return;
+    school.w = w; school.h = h; fx.width = w * ratio; fx.height = h * ratio; fx.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  function gather(slide) {
+    if (calm || !fx.getContext) return;
+    fit();
+    if (!school.parts.length) for (var i = 0; i < COUNT; i++) {
+      school.parts.push({ x: Math.random() * school.w, y: Math.random() * school.h, vx: 0, vy: 0, k: .05 + Math.random() * .075, d: .7 + Math.random() * .1, ph: Math.random() * 6.283, c: i % 4 ? 0 : 1 });
+    }
+    school.points = shapePoints(slide._icon || 'mark', COUNT);
+    school.colours = slide.classList.contains('dark') ? ['#FFFFFF', '#78D6FA'] : slide.classList.contains('field') ? ['#0F0F0F', '#FFFFFF'] : ['#0F0F0F', '#78D6FA'];
+    school.t0 = performance.now();
+    if (!school.running) { school.running = true; requestAnimationFrame(swim); }
+  }
+  function swim(now) {
+    requestAnimationFrame(swim);
+    var t = (now - school.t0) / 1000;
+    if (document.hidden || (t > 4 && ++school.frame % 2)) return;
+    var g = fx.getContext('2d'), w = school.w, h = school.h, cx = w / 2, cy = h * .42, big = Math.min(w, h) * .2;
+    var edge = parseFloat(getComputedStyle(dock).left) || 24, px = edge + 19, py = h - 46, small = 16;
+    var park = t < PARK ? 0 : ease(Math.min(1, (t - PARK) / .7)), spin = now / 1000 * 5.2, cs = Math.cos(spin), sn = Math.sin(spin);
+    var mx = cx + (px - cx) * park, my = cy + (py - cy) * park, size = big + (small - big) * park, dot = 2.7 - 1.35 * park, drift = 1.8 - 1.2 * park;
+    g.clearRect(0, 0, w, h);
+    for (var i = 0; i < school.parts.length; i++) {
+      var o = school.parts[i], tx, ty;
+      if (t < ORB) { var q = ball[i], x3 = q[0] * cs + q[2] * sn, z3 = -q[0] * sn + q[2] * cs; tx = cx + x3 * big * .72; ty = cy + (q[1] * .94 - z3 * .22) * big * .72; }
+      else { var pt = school.points[i]; tx = mx + pt[0] * size + Math.sin(now / 430 + o.ph) * drift; ty = my + pt[1] * size + Math.cos(now / 520 + o.ph * 1.7) * drift; }
+      o.vx = (o.vx + (tx - o.x) * o.k) * o.d; o.vy = (o.vy + (ty - o.y) * o.k) * o.d; o.x += o.vx; o.y += o.vy;
+      g.fillStyle = school.colours[o.c]; g.fillRect(o.x - dot / 2, o.y - dot / 2, dot, dot);
+    }
   }
   // Draw one outline as still particles. Used at rest and in saved images.
   function drawShape(g, x, y, w, h, name) {
@@ -935,10 +979,10 @@ a.action { display: inline-block; text-decoration: none; }
   function play(s) {
     if (s.classList.contains('played') || s._pending) return;
     var token = s._token = (s._token || 0) + 1;
-    if (calm || firstPlay) { firstPlay = false; start(s, token); return; }
-    // Hold the slide back while the orb gathers, then let it burst into the content.
-    s._pending = true; orb(s);
-    setTimeout(function () { s._pending = false; if (s._token === token) start(s, token); }, 560);
+    if (calm) { s.classList.add('lit'); start(s, token); return; }
+    // Hold the slide back while the school forms its icon, then bring the content in as it settles.
+    s._pending = true; s.classList.add('lit'); gather(s);
+    setTimeout(function () { s._pending = false; if (s._token === token) start(s, token); }, 1050);
   }
   function start(s, token) {
     var quotes = calm ? [] : Array.prototype.slice.call(s.querySelectorAll('.type'));
@@ -957,7 +1001,7 @@ a.action { display: inline-block; text-decoration: none; }
       t.insertBefore(caret, t._off);
       requestAnimationFrame(function step(now) {
         if (s._token !== token) { caret.remove(); return; }
-        if (t0 === null) t0 = now + (s.classList.contains('tiled') ? 1000 : 300);
+        if (t0 === null) t0 = now + 350;
         var n = Math.max(0, Math.min(full.length, Math.floor((now - t0) / 24)));
         t._on.textContent = full.slice(0, n); t._off.textContent = full.slice(n);
         if (n < full.length) requestAnimationFrame(step); else { caret.remove(); nextQuote(); }
@@ -967,7 +1011,7 @@ a.action { display: inline-block; text-decoration: none; }
   function unplay(s) {
     if (!s.classList.contains('played') && !s._pending) return;
     s._token = (s._token || 0) + 1; s._pending = false;
-    s.classList.remove('played');
+    s.classList.remove('played', 'lit');
     s.querySelectorAll('[data-roll]').forEach(function (node) { node.textContent = node.dataset.roll; });
     s.querySelectorAll('.msg').forEach(function (m) { m.classList.remove('wait', 'shown', 'react'); });
     s.querySelectorAll('.row.hot').forEach(function (r) { r.classList.remove('hot'); });
@@ -1003,7 +1047,7 @@ a.action { display: inline-block; text-decoration: none; }
     if (e.key === 'ArrowRight' || (e.key === ' ' && !e.target.closest('button, a'))) { e.preventDefault(); go(current + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
   });
-  window.addEventListener('resize', function () { reel.scrollTo({ left: current * reel.clientWidth }); });
+  window.addEventListener('resize', function () { reel.scrollTo({ left: current * reel.clientWidth }); if (school.running) fit(); });
   replay.addEventListener('click', function () { go(0); });
   copy.addEventListener('click', function () {
     var done = function () { copy.textContent = 'Copied'; };
