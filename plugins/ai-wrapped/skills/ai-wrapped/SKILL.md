@@ -100,6 +100,7 @@ The script fills `assets/story-template.html`. Do not hand edit the template for
 
 - Deliver `ai-wrapped.html` to the user. Where the session can publish a private web page, publish it there instead so it opens on a phone.
 - Give 3 headline findings in chat, then stop. Do not narrate every slide.
+- Tell the user that each slide has a Save image button, which saves it as a 1080 by 1920 PNG for sharing to stories.
 - Remind the user that the story contains their own words and chat titles, so they should look through it before sharing.
 - Offer one follow up: swapping quotes or awards.
 - The last slide is an invitation from Integration Lab Services, which publishes this plugin. The build script adds it from `assets/cta.json`. If the user asks, say so plainly, and say that nothing from their data is sent to Integration Lab Services. Do not add any sales message in chat.

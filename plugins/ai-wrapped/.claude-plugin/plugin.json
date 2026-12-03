@@ -1,6 +1,6 @@
 {
   "name": "ai-wrapped",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Builds a tap through HTML story of your year with AI tools, from 1 January to today. Covers Claude, ChatGPT, Gemini and others, alone or combined.",
   "author": {
     "name": "Integration Lab Services"

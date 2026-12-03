@@ -33,7 +33,7 @@ body { background: var(--black); color: var(--black); font-family: var(--text); 
 @media (max-width: 520px), (max-height: 560px) {
   .story { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
 }
-.bars, .reel, .dock { --u: min(1cqw, .5625cqh); }
+.bars, .reel, .dock, .sheet { --u: min(1cqw, .5625cqh); }
 .bars { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; gap: 4px; z-index: 4; pointer-events: none; color: var(--black); }
 .bars i { flex: 1; height: 3px; background: color-mix(in srgb, currentColor 22%, transparent); }
 .bars i::after { content: ""; display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
@@ -55,7 +55,7 @@ body { background: var(--black); color: var(--black); font-family: var(--text); 
 .slide.field { --bg: var(--signal); --dim: var(--black); --rule: var(--black); }
 .slide.dark { --bg: var(--black); --fg: var(--white); --dim: var(--ash); --rule: #3a3a37; --strong: var(--white); }
 .slide > * { position: relative; }
-.device { position: absolute; width: calc(78 * var(--u)); aspect-ratio: 1; right: calc(-27 * var(--u)); top: calc(-20 * var(--u)); pointer-events: none; }
+.device { position: absolute; width: calc(34 * var(--u)); aspect-ratio: 1; left: calc(6.2 * var(--u)); top: calc(13 * var(--u)); pointer-events: none; }
 .device svg, .lockup svg { display: block; width: 100%; height: 100%; }
 .field.low .body { padding-top: calc(58 * var(--u)); gap: calc(4 * var(--u)); }
 .field.low .giant { font-size: calc(29 * var(--u)); }
@@ -102,6 +102,20 @@ h1, h2.xl { font-size: calc(14.5 * var(--u)); letter-spacing: -0.03em; line-heig
 button { font: inherit; color: inherit; cursor: pointer; }
 .arrow { width: 44px; height: 44px; border: 1px solid currentColor; background: transparent; font-size: 18px; line-height: 1; display: grid; place-items: center; }
 .arrow + .arrow { border-left: 0; }
+.savebtn { height: 44px; padding: 0 14px; margin-right: 8px; border: 1px solid currentColor; background: transparent; font-size: 14px; font-weight: 500; }
+[hidden] { display: none !important; }
+/* Save sheet: the slide rendered as a 1080 by 1920 PNG for sharing. */
+.sheet { position: absolute; inset: 0; z-index: 10; background: var(--black); color: var(--white); display: flex; flex-direction: column; gap: 16px; padding: 24px calc(6.2 * var(--u)); }
+.sheet img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; align-self: center; border: 1px solid #3a3a37; }
+.sheet .small { color: var(--ash); }
+.sheet .action { background: var(--white); color: var(--black); border-color: var(--white); }
+.sheet .action.quiet { background: transparent; color: var(--white); border-left: 0; }
+.sheet :focus-visible { outline-color: var(--white); }
+/* Off screen copy of a slide at exactly 9:16, used to draw the PNG. */
+.story.shot { position: fixed; left: -10000px; top: 0; width: 360px; height: 640px; max-height: none; aspect-ratio: auto; }
+.slide > .sharefoot { position: absolute; left: calc(6.2 * var(--u)); right: calc(6.2 * var(--u)); bottom: 24px; height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; white-space: nowrap; }
+.sharefoot .lockup { font-size: 16px; flex: none; }
+.sharefoot .lockup i { width: 22px; height: 22px; }
 .arrow:disabled { opacity: .3; cursor: default; }
 .actions { display: flex; flex-wrap: wrap; }
 .action { position: relative; z-index: 3; border: 1px solid var(--black); background: var(--black); color: var(--white); padding: 12px 20px; font-weight: 500; font-size: 16px; }
@@ -114,8 +128,28 @@ a.action { display: inline-block; text-decoration: none; }
 
 /* Motion. Every slide is complete at rest. With motion allowed, a slide plays once each time it comes into view:
    rules draw, rows wipe in along them, bars grow from the baseline, the mark locks together, quotes type out. */
-.slide.reveal { background: var(--offwhite); }
-.slide.reveal::before { content: ""; position: absolute; inset: 0; background: var(--signal); transform-origin: bottom; }
+/* Kinetic type: each word, or each letter of the largest headings, rises out of its own mask. */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: .14em .05em .18em; margin: -.14em -.05em -.18em; }
+.w > span { display: inline-block; }
+.wg { display: inline-block; white-space: nowrap; }
+/* Odometer: each digit of a headline number rolls into place. */
+.od { display: inline-block; height: .86em; overflow: hidden; vertical-align: top; }
+.od > span { display: block; }
+.od b { display: block; height: .86em; line-height: .86em; font-weight: inherit; }
+/* The 2 brackets of the mark, used as a focus frame around the headline number. */
+.focus { position: relative; align-self: flex-start; padding: calc(3 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u)); margin-left: calc(-1 * var(--u)); }
+.focus::before, .focus::after { content: ""; position: absolute; width: calc(8 * var(--u)); height: calc(8 * var(--u)); border: calc(1.7 * var(--u)) solid var(--black); }
+.focus::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.focus::after { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+/* Modular grid: the blue and black slides tile in square by square. */
+.mosaic { display: none; }
+.anim .slide > .mosaic { display: grid; position: absolute; inset: 0; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(16, 1fr); pointer-events: none; }
+.mosaic i { background: var(--bg); transform: scale(1.05); }
+.anim .slide.tiled { background: var(--offwhite); }
+.slide > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.chart { position: relative; }
+.chart::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--black); opacity: 0; }
+.device path { transform-box: fill-box; transform-origin: center; }
 .caret { display: inline-block; width: .45em; height: .9em; margin: 0 -.53em 0 .08em; background: var(--signal); vertical-align: -.08em; }
 .slide:not(.dark) .caret { background: var(--black); }
 .type .off { visibility: hidden; }
@@ -123,7 +157,10 @@ a.action { display: inline-block; text-decoration: none; }
   .anim .slide:not(.played) [data-a], .anim .slide:not(.played) .type { visibility: hidden; }
   .anim .slide:not(.played) .rows::before, .anim .slide:not(.played) .entries::before { transform: scaleX(0); }
   .anim .slide:not(.played) .device path { opacity: 0; }
-  .anim .slide.reveal:not(.played)::before { transform: scaleY(0); }
+  .anim .slide:not(.played) .w > span { transform: translateY(118%); }
+  .anim .slide:not(.played) .giant { visibility: hidden; }
+  .anim .slide:not(.played) .mosaic i { transform: scale(0); }
+  .anim .slide:not(.played) .focus::before, .anim .slide:not(.played) .focus::after { opacity: 0; }
 
   .anim .slide.played [data-a] { animation: .7s cubic-bezier(.2, .7, .1, 1) var(--d, 0ms) both; }
   .anim .slide.played [data-a="wipe"] { animation-name: wipe; }
@@ -133,9 +170,14 @@ a.action { display: inline-block; text-decoration: none; }
   .anim .slide.played [data-a="fill"] { animation-name: draw; animation-delay: calc(var(--d, 0ms) + .25s); }
   .anim .slide.played .chart .bar.peak { animation: grow .7s cubic-bezier(.2, .7, .1, 1) var(--d, 0ms) both, tint .3s linear calc(var(--d, 0ms) + .6s) both; }
   .anim .slide.played .rows::before, .anim .slide.played .entries::before { animation: draw .6s cubic-bezier(.7, 0, .2, 1) var(--d, 0ms) both; }
-  .anim .slide.reveal.played::before { animation: up .6s cubic-bezier(.7, 0, .2, 1) both; }
-  .anim .slide.played .device .ma { animation: lock-a .9s cubic-bezier(.2, .8, .1, 1) .1s both; }
-  .anim .slide.played .device .mb { animation: lock-b .9s cubic-bezier(.2, .8, .1, 1) .1s both; }
+  .anim .slide.played .w > span { animation: word .95s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms) both; }
+  .anim .slide.played .od > span { animation: roll 1.5s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms) both; }
+  .anim .slide.played .mosaic i { animation: tile .45s cubic-bezier(.2, .7, .1, 1) var(--d, 0ms) both; }
+  .anim .slide.played .focus::before { animation: snap-a .5s cubic-bezier(.16, 1, .3, 1) 1.25s both; }
+  .anim .slide.played .focus::after { animation: snap-b .5s cubic-bezier(.16, 1, .3, 1) 1.25s both; }
+  .anim .slide.played .chart::after { animation: scan 1.25s linear .15s both; }
+  .anim .slide.played .device .ma { animation: lock-a 1.1s cubic-bezier(.16, 1, .3, 1) .1s both; }
+  .anim .slide.played .device .mb { animation: lock-b 1.1s cubic-bezier(.16, 1, .3, 1) .1s both; }
   .anim .bars i.now::after { animation: draw .4s ease-out both; }
 
   @keyframes wipe { from { clip-path: inset(-20% 100% -20% -10%); } to { clip-path: inset(-20% -10% -20% -10%); } }
@@ -145,8 +187,14 @@ a.action { display: inline-block; text-decoration: none; }
   @keyframes draw { from { transform: scaleX(0); } to { transform: none; } }
   @keyframes up { from { transform: scaleY(0); } to { transform: none; } }
   @keyframes tint { from { background: var(--ash); box-shadow: none; } to { background: var(--signal); box-shadow: inset 0 0 0 1px var(--black); } }
-  @keyframes lock-a { from { transform: translate(-34px, -34px); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes lock-b { from { transform: translate(34px, 34px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes lock-a { from { transform: translate(-46px, -46px) rotate(-180deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes lock-b { from { transform: translate(46px, 46px) rotate(-180deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes word { from { transform: translateY(118%); } to { transform: none; } }
+  @keyframes roll { from { transform: none; } to { transform: translateY(calc(-.86em * var(--n))); } }
+  @keyframes tile { from { transform: scale(0); } to { transform: scale(1.05); } }
+  @keyframes snap-a { from { transform: translate(140%, 140%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes snap-b { from { transform: translate(-140%, -140%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes scan { from { left: 0; opacity: 1; } 85% { opacity: 1; } to { left: 100%; opacity: 0; } }
 }
 </style>
 </head>
@@ -158,9 +206,19 @@ a.action { display: inline-block; text-decoration: none; }
     <div class="dock" id="dock">
       <span class="note" id="note"></span>
       <span class="btns">
+        <button class="savebtn" id="save" type="button" aria-label="Save this slide as an image">Save image</button>
         <button class="arrow" id="prev" type="button" aria-label="Previous slide">&#8592;</button>
         <button class="arrow" id="next" type="button" aria-label="Next slide">&#8594;</button>
       </span>
+    </div>
+    <div class="sheet" id="sheet" hidden role="dialog" aria-label="Save this slide as an image">
+      <img id="sheet-img" alt="This slide as an image, sized for stories">
+      <p class="small" id="sheet-status">Press and hold the image to save it, or use a button.</p>
+      <div class="actions">
+        <button class="action" id="sheet-download" type="button">Download PNG</button>
+        <button class="action quiet" id="sheet-share" type="button" hidden>Share</button>
+        <button class="action quiet" id="sheet-close" type="button">Close</button>
+      </div>
     </div>
   </div>
 </main>
@@ -199,10 +257,36 @@ a.action { display: inline-block; text-decoration: none; }
   function device() { return el('div', 'device', mark()); }
   function lockup() { return el('div', 'lockup', [el('i', '', mark()), 'Integration Lab']); }
   function fmt(v) { return typeof v === 'number' ? v.toLocaleString('en-GB') : (v == null ? '' : String(v)); }
-  function num(v, tag, cls) {
-    var n = el(tag || 'span', cls, fmt(v));
-    if (typeof v === 'number' && v > 9) n.dataset.count = v;
+  function num(v, tag, cls, suffix) {
+    var n = el(tag || 'span', cls, fmt(v) + (suffix || ''));
+    if (typeof v === 'number' && v > 9) { n.dataset.count = v; if (suffix) n.dataset.suffix = suffix; }
     return n;
+  }
+  function mosaic() {
+    var cells = [];
+    for (var r = 0; r < 16; r++) for (var c = 0; c < 9; c++) {
+      var cell = el('i'); cell.style.setProperty('--d', Math.round((c + r) * 24 + Math.random() * 140) + 'ms'); cells.push(cell);
+    }
+    return el('div', 'mosaic', cells);
+  }
+  // Wrap each word (or each letter) of a heading in a mask so it can rise into place.
+  function split(node, letters) {
+    var base = parseFloat(node.style.getPropertyValue('--d')) || 0, i = 0;
+    function piece(content) {
+      var inner = el('span', '', content);
+      inner.style.setProperty('--d', (base + i++ * (letters ? 26 : 60)) + 'ms');
+      return el('span', 'w', inner);
+    }
+    Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+      if (child.nodeType !== 3) { node.replaceChild(piece(child.cloneNode(true)), child); return; }
+      var frag = document.createDocumentFragment();
+      child.textContent.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(' '); return; }
+        frag.append(letters ? el('span', 'wg', Array.prototype.map.call(part, function (ch) { return piece(ch); })) : piece(part));
+      });
+      node.replaceChild(frag, child);
+    });
   }
   function has(v) { return Array.isArray(v) ? v.length > 0 : (v !== null && v !== undefined && v !== '' && v !== 0); }
   function count(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
@@ -223,7 +307,10 @@ a.action { display: inline-block; text-decoration: none; }
   }
 
   var slides = [];
-  function add(kind, kids) { slides.push(el('section', 'slide' + (kind ? ' ' + kind : ''), el('div', 'body', kids))); }
+  function add(kind, kids) {
+    var tiled = / tiled/.test(' ' + kind), party = / party/.test(' ' + kind);
+    slides.push(el('section', 'slide' + (kind ? ' ' + kind : ''), [tiled && mosaic(), party && el('canvas'), el('div', 'body', kids)]));
+  }
   var since = meta.range_start || '1 January';
   var tools = meta.tools || [];
 
@@ -234,13 +321,13 @@ a.action { display: inline-block; text-decoration: none; }
     el('div', 'giant', String(meta.year || '')),
     el('p', 'lede push', [meta.name ? meta.name + '. ' : '', since + ' to ' + (meta.range_end || 'today') + '.']),
     has(tools) && el('p', 'small', 'Covers ' + list(tools) + '.'),
-    lockup()
+    el('p', 'small', 'By Integration Lab Services')
   ]);
 
   var V = D.volume;
   if (V && has(V.conversations)) {
     add('', [
-      num(V.conversations, 'div', 'giant' + (String(V.conversations).length > 3 ? ' long' : '')),
+      num(V.conversations, 'div', 'giant focus' + (String(V.conversations).length > 3 ? ' long' : '')),
       el('p', 'lede', 'conversations with AI since ' + since + '.'),
       el('div', 'push'),
       rows([
@@ -258,7 +345,7 @@ a.action { display: inline-block; text-decoration: none; }
       el('div', 'push'),
       rows(B.slice(0, 6).map(function (t) {
         var fill = el('i'); fill.style.width = Math.max(1, t.share || 0) + '%';
-        return el('div', 'row', [el('span', 'k', t.name + ', ' + fmt(t.conversations) + ' conversations'), el('span', 'v', (t.share || 0) + '%'), el('span', 'track', fill)]);
+        return el('div', 'row', [el('span', 'k', t.name + ', ' + fmt(t.conversations) + ' conversations'), num(t.share || 0, 'span', 'v', '%'), el('span', 'track', fill)]);
       }))
     ]);
   }
@@ -290,7 +377,7 @@ a.action { display: inline-block; text-decoration: none; }
     add('', [
       el('h2', '', top[0].label + ' led your year.'),
       rows(top.map(function (t, i) {
-        return el('div', 'row rank', [el('span', 'n', i + 1), el('span', 't', t.label), el('span', 'v', has(t.share) ? t.share + '%' : '')]);
+        return el('div', 'row rank', [el('span', 'n', i + 1), el('span', 't', t.label), has(t.share) ? num(t.share, 'span', 'v', '%') : el('span', 'v', '')]);
       })),
       D.breakout && el('div', 'push'),
       D.breakout && el('p', 'small', 'Breakout topic: ' + D.breakout.label + '. ' + (D.breakout.note || ''))
@@ -326,7 +413,7 @@ a.action { display: inline-block; text-decoration: none; }
 
   var A = D.archetype;
   if (A && has(A.name)) {
-    add('field reveal', [
+    add('field tiled', [
       el('p', 'small', 'Your AI persona'),
       el('h2', 'xl', A.name),
       el('p', 'lede', A.description || ''),
@@ -340,7 +427,7 @@ a.action { display: inline-block; text-decoration: none; }
     el('div', 'entries', D.best.slice(0, 4).map(function (b) { return entry(b.award, b.title, b.note); }))
   ]);
 
-  if (has(D.quotes)) add('dark', [
+  if (has(D.quotes)) add('dark tiled', [
     el('div', 'entries', D.quotes.slice(0, 3).map(function (q) {
       return entry([q.who || 'You', q.context ? ', ' + q.context : ''].join(''), typed('“' + q.text + '”'));
     }))
@@ -360,7 +447,7 @@ a.action { display: inline-block; text-decoration: none; }
   ]);
 
   var L = D.biggest_learning;
-  if (L && has(L.title)) add('field', [
+  if (L && has(L.title)) add('field tiled', [
     el('p', 'small', 'Your biggest learning of ' + (meta.year || 'the year')),
     el('h2', L.title.length > 34 ? '' : 'xl', L.title),
     has(L.note) && el('p', 'lede', L.note)
@@ -392,7 +479,7 @@ a.action { display: inline-block; text-decoration: none; }
   if (L && has(L.title)) lines.push('Biggest learning: ' + L.title);
   var copy = el('button', 'action', 'Copy summary'); copy.type = 'button';
   var replay = el('button', 'action quiet', 'Replay'); replay.type = 'button';
-  add('field', [
+  add('field party', [
     el('h2', 'xl', (D.closing && D.closing.line) || 'Same time next year.'),
     rows([
       V && has(V.conversations) && row('Conversations', V.conversations),
@@ -412,7 +499,7 @@ a.action { display: inline-block; text-decoration: none; }
       link = el('a', 'action', C.label || 'Talk to Integration Lab');
       link.href = C.url; link.target = '_blank'; link.rel = 'noopener';
     }
-    add('dark', [
+    add('dark tiled', [
       lockup(),
       el('h2', '', C.heading),
       has(C.body) && el('p', 'lede', C.body),
@@ -426,15 +513,17 @@ a.action { display: inline-block; text-decoration: none; }
   var reel = document.getElementById('reel'), bars = document.getElementById('bars');
   var prev = document.getElementById('prev'), next = document.getElementById('next'), dock = document.getElementById('dock');
   slides.forEach(function (s) {
-    var base = s.classList.contains('reveal') ? 450 : 0, n = 0, dark = s.classList.contains('dark');
+    var base = s.classList.contains('tiled') ? 750 : 0, n = 0, dark = s.classList.contains('dark');
     s.querySelectorAll('h1, h2, .giant, .lede, .small, .lockup, .actions, .axis, .rows, .entries, .row, .entry').forEach(function (node) {
-      var kind = node.matches('h1, h2') ? 'wipe' : node.matches('.giant') ? 'rise' : node.matches('.row') || (node.matches('.entry') && !dark) ? 'wipe'
+      var kind = node.matches('h1, h2, .giant') ? '' : node.matches('.row') || (node.matches('.entry') && !dark) ? 'wipe'
         : node.matches('.rows, .entries, .entry') ? '' : 'fade';
       if (kind) node.dataset.a = kind;
       node.style.setProperty('--d', (base + Math.min(n++, 12) * 70) + 'ms');
+      if (node.matches('h1, h2')) split(node, node.matches('h1, .xl'));
+      if (node.matches('.giant')) { node.dataset.roll = node.textContent; delete node.dataset.count; }
     });
     s.querySelectorAll('.dark .entry .k').forEach(function (node) { node.dataset.a = 'fade'; });
-    s.querySelectorAll('.chart .bar').forEach(function (node, i) { node.dataset.a = 'grow'; node.style.setProperty('--d', (base + 200 + i * 28) + 'ms'); });
+    s.querySelectorAll('.chart .bar').forEach(function (node, i) { node.dataset.a = 'grow'; node.style.setProperty('--d', Math.round(base + 150 + i / node.parentNode.children.length * 1150) + 'ms'); });
     s.querySelectorAll('.track i').forEach(function (node) { node.dataset.a = 'fill'; });
     reel.append(s); bars.append(el('i'));
   });
@@ -443,10 +532,10 @@ a.action { display: inline-block; text-decoration: none; }
   var current = -1;
 
   function countUp(node) {
-    var target = Number(node.dataset.count), t0 = performance.now(), ms = 800;
+    var target = Number(node.dataset.count), suffix = node.dataset.suffix || '', t0 = performance.now(), ms = 1100;
     (function tick(now) {
       var p = Math.min(1, (now - t0) / ms), eased = 1 - Math.pow(1 - p, 3);
-      node.textContent = fmt(Math.round(target * eased));
+      node.textContent = fmt(Math.round(target * eased)) + suffix;
       if (p < 1) requestAnimationFrame(tick);
     })(t0);
   }
@@ -458,14 +547,55 @@ a.action { display: inline-block; text-decoration: none; }
     bars.style.color = fg; dock.style.color = fg;
     prev.disabled = i === 0; next.disabled = i === slides.length - 1;
   }
+  function roll(node) {
+    var text = node.dataset.roll, base = parseFloat(node.style.getPropertyValue('--d')) || 0, i = 0;
+    node.textContent = '';
+    Array.prototype.forEach.call(text, function (ch) {
+      if (!/[0-9]/.test(ch)) { node.append(ch); return; }
+      var digits = [], turns = 10 * (1 + Math.min(i, 2)) + Number(ch);
+      for (var d = 0; d <= turns; d++) digits.push(el('b', '', String(d % 10)));
+      var strip = el('span', '', digits);
+      strip.style.setProperty('--n', turns); strip.style.setProperty('--d', (base + i++ * 110) + 'ms');
+      node.append(el('span', 'od', strip));
+    });
+  }
+  function confetti(s, token) {
+    var canvas = s.querySelector('canvas'); if (!canvas || !canvas.getContext) return;
+    var box = s.getBoundingClientRect(), ratio = Math.min(2, window.devicePixelRatio || 1), g = canvas.getContext('2d');
+    canvas.width = box.width * ratio; canvas.height = box.height * ratio; g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    var colours = ['#0F0F0F', '#FFFFFF', '#F4F4F1'], parts = [], t0 = null;
+    for (var i = 0; i < 80; i++) parts.push({ x: Math.random() * box.width, y: -20 - Math.random() * box.height * 0.7, v: 160 + Math.random() * 300, z: 5 + Math.random() * 13, c: colours[i % 3], w: Math.random() * 6.28 });
+    requestAnimationFrame(function frame(now) {
+      g.clearRect(0, 0, box.width, box.height);
+      if (s._token !== token) return;
+      if (t0 === null) t0 = now + 500;
+      var t = Math.max(0, (now - t0) / 1000), alive = false;
+      parts.forEach(function (q) {
+        var y = q.y + q.v * t + 130 * t * t, x = q.x + Math.sin(q.w + t * 3) * 12;
+        if (y < box.height + 30) alive = true;
+        g.fillStyle = q.c; g.fillRect(x, y, q.z, q.z);
+      });
+      if (alive && t < 6) requestAnimationFrame(frame); else g.clearRect(0, 0, box.width, box.height);
+    });
+  }
   function play(s) {
     if (s.classList.contains('played')) return;
     var token = s._token = (s._token || 0) + 1;
     var quotes = calm ? [] : Array.prototype.slice.call(s.querySelectorAll('.type'));
     quotes.forEach(function (t) { t._on.textContent = ''; t._off.textContent = t.dataset.full; });
+    if (!calm) s.querySelectorAll('[data-roll]').forEach(roll);
     s.classList.add('played');
     if (calm) return;
     s.querySelectorAll('[data-count]').forEach(countUp);
+    var ranks = Array.prototype.slice.call(s.querySelectorAll('.row.rank'));
+    if (ranks.length > 2) {
+      // Leaderboard: rows start in reverse order and sort themselves into rank.
+      var tops = ranks.map(function (r) { return r.offsetTop; });
+      ranks.forEach(function (r, i) { r.style.transition = 'none'; r.style.transform = 'translateY(' + (tops[ranks.length - 1 - i] - tops[i]) + 'px)'; });
+      void s.offsetWidth;
+      ranks.forEach(function (r, i) { r.style.transition = 'transform .9s cubic-bezier(.7, 0, .2, 1) ' + (650 + i * 90) + 'ms'; r.style.transform = ''; });
+    }
+    if (s.classList.contains('party')) confetti(s, token);
     var k = 0;
     (function nextQuote() {
       if (k >= quotes.length || s._token !== token) return;
@@ -473,7 +603,7 @@ a.action { display: inline-block; text-decoration: none; }
       t.insertBefore(caret, t._off);
       requestAnimationFrame(function step(now) {
         if (s._token !== token) { caret.remove(); return; }
-        if (t0 === null) t0 = now + 300;
+        if (t0 === null) t0 = now + (s.classList.contains('tiled') ? 1000 : 300);
         var n = Math.max(0, Math.min(full.length, Math.floor((now - t0) / 24)));
         t._on.textContent = full.slice(0, n); t._off.textContent = full.slice(n);
         if (n < full.length) requestAnimationFrame(step); else { caret.remove(); nextQuote(); }
@@ -484,6 +614,8 @@ a.action { display: inline-block; text-decoration: none; }
     if (!s.classList.contains('played')) return;
     s._token = (s._token || 0) + 1;
     s.classList.remove('played');
+    s.querySelectorAll('[data-roll]').forEach(function (node) { node.textContent = node.dataset.roll; });
+    s.querySelectorAll('.row.rank').forEach(function (r) { r.style.transition = ''; r.style.transform = ''; });
     s.querySelectorAll('.type').forEach(function (t) { t._on.textContent = t.dataset.full; t._off.textContent = ''; });
   }
   function watch() {
@@ -511,7 +643,9 @@ a.action { display: inline-block; text-decoration: none; }
   prev.addEventListener('click', function () { go(current - 1); });
   next.addEventListener('click', function () { go(current + 1); });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+    var open = document.getElementById('sheet');
+    if (open && !open.hidden) { if (e.key === 'Escape') open.querySelector('#sheet-close').click(); return; }
+    if (e.key === 'ArrowRight' || (e.key === ' ' && !e.target.closest('button, a'))) { e.preventDefault(); go(current + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
   });
   window.addEventListener('resize', function () { reel.scrollTo({ left: current * reel.clientWidth }); });
@@ -523,6 +657,130 @@ a.action { display: inline-block; text-decoration: none; }
   });
   if (!calm) document.getElementById('story').classList.add('anim');
   watch();
+
+  // ---------- Save a slide as a 1080 by 1920 PNG ----------
+  // The slide is copied off screen at 9:16 in its resting state, then drawn to a canvas shape by shape and letter by letter.
+  function shot(index) {
+    var W = 360, H = 640, K = 3;
+    var clone = slides[index].cloneNode(true), holder = el('div', 'reel', clone), host = el('div', 'story shot', holder);
+    clone.querySelectorAll('[data-roll]').forEach(function (n) { n.textContent = n.dataset.roll; });
+    clone.querySelectorAll('[data-count]').forEach(function (n) { n.textContent = fmt(Number(n.dataset.count)) + (n.dataset.suffix || ''); });
+    clone.querySelectorAll('.type').forEach(function (n) { n.textContent = n.dataset.full; });
+    clone.querySelectorAll('.row.rank').forEach(function (n) { n.style.transform = ''; n.style.transition = ''; });
+    clone.querySelectorAll('a.action').forEach(function (n) { n.parentNode.replaceWith(el('p', 'small', n.href.replace(/^https?:\/\//, '').replace(/\/$/, ''))); });
+    clone.querySelectorAll('canvas, .mosaic, .caret, .actions, .body > .lockup').forEach(function (n) { n.remove(); });
+    var tag = 'AI Wrapped ' + (meta.year || '') + (meta.sample ? ', sample data' : meta.estimated ? ', estimate' : '');
+    clone.append(el('div', 'sharefoot', [lockup(), el('span', '', tag)]));
+    document.body.append(host);
+
+    var canvas = document.createElement('canvas'); canvas.width = W * K; canvas.height = H * K;
+    var g = canvas.getContext('2d'); g.scale(K, K);
+    var origin = clone.getBoundingClientRect();
+    function box(n) { var r = n.getBoundingClientRect(); return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height }; }
+    function shown(c) { return c.display !== 'none' && c.visibility !== 'hidden'; }
+    function solid(colour) { return colour && colour !== 'transparent' && colour !== 'rgba(0, 0, 0, 0)'; }
+
+    [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*'))).forEach(function (n) {
+      if (n.namespaceURI !== 'http://www.w3.org/1999/xhtml' || !n.getClientRects().length) return;
+      var c = getComputedStyle(n); if (!shown(c)) return;
+      var b = box(n);
+      if (solid(c.backgroundColor)) { g.fillStyle = c.backgroundColor; g.fillRect(b.x, b.y, b.w, b.h); }
+      var top = parseFloat(c.borderTopWidth) || 0, bottom = parseFloat(c.borderBottomWidth) || 0, left = parseFloat(c.borderLeftWidth) || 0, right = parseFloat(c.borderRightWidth) || 0;
+      if (top && c.borderTopStyle !== 'none') { g.fillStyle = c.borderTopColor; g.fillRect(b.x, b.y, b.w, top); }
+      if (bottom && c.borderBottomStyle !== 'none') { g.fillStyle = c.borderBottomColor; g.fillRect(b.x, b.y + b.h - bottom, b.w, bottom); }
+      if (left && c.borderLeftStyle !== 'none') { g.fillStyle = c.borderLeftColor; g.fillRect(b.x, b.y, left, b.h); }
+      if (right && c.borderRightStyle !== 'none') { g.fillStyle = c.borderRightColor; g.fillRect(b.x + b.w - right, b.y, right, b.h); }
+      if (n.matches('.rows, .entries')) { g.fillStyle = getComputedStyle(n, '::before').backgroundColor; g.fillRect(b.x, b.y, b.w, 1); }
+      if (n.matches('.chart .bar.peak')) { g.strokeStyle = '#0F0F0F'; g.lineWidth = 1; g.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1); }
+      if (n.matches('.focus')) {
+        var corner = getComputedStyle(n, '::before'), t = parseFloat(corner.borderTopWidth) || 0, side = (parseFloat(corner.width) || 0) + t;
+        g.fillStyle = '#0F0F0F';
+        g.fillRect(b.x, b.y, side, t); g.fillRect(b.x, b.y, t, side);
+        g.fillRect(b.x + b.w - side, b.y + b.h - t, side, t); g.fillRect(b.x + b.w - t, b.y + b.h - side, t, side);
+      }
+    });
+
+    clone.querySelectorAll('svg').forEach(function (svg) {
+      var c = getComputedStyle(svg); if (!shown(c) || !svg.getClientRects().length) return;
+      var b = box(svg);
+      g.save(); g.translate(b.x, b.y); g.scale(b.w / 100, b.h / 100); g.fillStyle = c.color;
+      MARK.forEach(function (d) { g.fill(new Path2D(d)); });
+      g.restore();
+    });
+
+    var walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT), range = document.createRange(), node;
+    g.textBaseline = 'alphabetic';
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement, text = node.textContent;
+      if (!parent || !text.trim() || parent.closest('svg')) continue;
+      var style = getComputedStyle(parent); if (!shown(style)) continue;
+      g.font = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily; g.fillStyle = style.color;
+      var metrics = g.measureText('Hg'), up = metrics.fontBoundingBoxAscent || parseFloat(style.fontSize) * .9, down = metrics.fontBoundingBoxDescent || parseFloat(style.fontSize) * .25;
+      for (var i = 0; i < text.length; i++) {
+        var size = text.charCodeAt(i) >= 0xD800 && text.charCodeAt(i) <= 0xDBFF ? 2 : 1, glyph = text.substr(i, size);
+        if (!/\s/.test(glyph)) {
+          range.setStart(node, i); range.setEnd(node, i + size);
+          var r = range.getClientRects()[0];
+          if (r && r.width) g.fillText(glyph, r.left - origin.left + (r.width - g.measureText(glyph).width) / 2, r.top - origin.top + (r.height - (up + down)) / 2 + up);
+        }
+        i += size - 1;
+      }
+    }
+    host.remove();
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error('No image')); }, 'image/png');
+    });
+  }
+
+  var sheet = document.getElementById('sheet'), sheetImg = document.getElementById('sheet-img'), sheetStatus = document.getElementById('sheet-status');
+  var shareBtn = document.getElementById('sheet-share'), saveBtn = document.getElementById('save');
+  var held = null, saver = null;
+  // Inside Claude, saving goes through the page's download permission. In a browser it is an ordinary download.
+  if (window.claude && typeof window.claude.use === 'function') {
+    try { window.claude.use('downloads').then(function (d) { saver = d; }, function () {}); } catch (err) {}
+  }
+  function say(text) { sheetStatus.textContent = text; }
+  function closeSheet() {
+    sheet.hidden = true;
+    if (held) { URL.revokeObjectURL(held.url); held = null; }
+    sheetImg.removeAttribute('src'); saveBtn.focus();
+  }
+  saveBtn.addEventListener('click', function () {
+    var index = Math.max(0, current), name = 'ai-wrapped-' + (meta.year || 'year') + '-' + String(index + 101).slice(1) + '.png';
+    saveBtn.disabled = true;
+    var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    fonts.then(function () { return shot(index); }).then(function (blob) {
+      held = { blob: blob, name: name, url: URL.createObjectURL(blob) };
+      sheetImg.src = held.url;
+      say('Press and hold the image to save it, or use a button.');
+      var file = null;
+      try { file = new File([blob], name, { type: 'image/png' }); } catch (err) {}
+      shareBtn.hidden = !(file && navigator.canShare && navigator.canShare({ files: [file] }));
+      held.file = file;
+      sheet.hidden = false; document.getElementById('sheet-download').focus();
+    }).catch(function () {
+      sheet.hidden = false; say('This slide could not be turned into an image in this browser.');
+    }).then(function () { saveBtn.disabled = false; });
+  });
+  document.getElementById('sheet-download').addEventListener('click', function () {
+    if (!held) return;
+    if (saver) {
+      saver.save({ filename: held.name, data: held.blob }).then(function () { say('Saved.'); }, function (err) {
+        say(err && err.code === 'declined' ? 'Not saved.' : 'Saving is not available here. Press and hold the image instead.');
+      });
+      return;
+    }
+    try {
+      var a = document.createElement('a'); a.href = held.url; a.download = held.name;
+      document.body.append(a); a.click(); a.remove();
+      say('Download started. If nothing happens, press and hold the image.');
+    } catch (err) { say('Press and hold the image to save it.'); }
+  });
+  shareBtn.addEventListener('click', function () {
+    if (!held || !held.file) return;
+    try { navigator.share({ files: [held.file] }).catch(function () {}); } catch (err) { say('Sharing is not available here. Download the image instead.'); }
+  });
+  document.getElementById('sheet-close').addEventListener('click', closeSheet);
 })();
 </script>
 </body>

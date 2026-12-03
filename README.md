@@ -28,6 +28,10 @@ A single HTML file with up to 18 slides:
 - A closing summary you can copy
 - An invitation from Integration Lab Services
 
+Every slide has a Save image button. It produces a 1080 by 1920 PNG, the size used by Instagram, Facebook and LinkedIn stories, with the Integration Lab mark in the footer.
+
+The slides are animated: headings rise word by word, headline numbers roll into place like an odometer, rankings sort themselves, and the blue and black slides tile in square by square. People who have reduced motion switched on see every slide at rest.
+
 Open `examples/sample-story.html` in a browser to see it with invented sample data.
 
 ## Supported tools
