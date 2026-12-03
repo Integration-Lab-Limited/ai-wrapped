@@ -137,6 +137,7 @@
     "note": "First appeared in June and became a weekly habit by September."
   },
   "made": {
+    "unique_outputs": 627,
     "outputs": [
       {
         "label": "documents and reports",
@@ -224,6 +225,12 @@
       "context": "2 May"
     }
   ],
+  "funniest": {
+    "title": "The cat joined the meeting notes",
+    "text": "Ignore the last 40 lines, that was the cat.",
+    "note": "The summary kept 1 line of it, filed under other business.",
+    "date": "19 June"
+  },
   "learnings": [
     {
       "label": "Skill of the year",
@@ -241,6 +248,10 @@
       "note": "1 calendar mishap, never repeated."
     }
   ],
+  "biggest_learning": {
+    "title": "Ask for the structure first, then the words.",
+    "note": "Chats that began with an outline needed fewer corrections."
+  },
   "extremes": {
     "first_chat": {
       "title": "New year planning",
@@ -253,6 +264,23 @@
     "shortest_question": "Why?",
     "longest_message_words": 2847
   },
+  "opportunities": [
+    {
+      "evidence": "Asked 41 times",
+      "title": "Weekly client update emails",
+      "note": "The structure is the same each time. A template with 3 inputs would cover it."
+    },
+    {
+      "evidence": "212 messages in 1 chat",
+      "title": "Booking form fixes",
+      "note": "A tested form flow would replace the repeat repairs."
+    },
+    {
+      "evidence": "214 corrections typed",
+      "title": "House style rules",
+      "note": "Saved once as standing instructions, these would not need repeating."
+    }
+  ],
   "closing": {
     "line": "Same time next year."
   }

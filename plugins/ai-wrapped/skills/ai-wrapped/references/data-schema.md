@@ -47,7 +47,9 @@ One entry per AI tool, largest first: `{ "name": "Claude", "conversations": 912,
 
 ## made
 
-`outputs`: up to 4 of `{ "label": "emails drafted", "count": 386 }`.
+`unique_outputs`: number of distinct things built across the year. The analyser counts files and artifacts it can detect being created. Leave it at 0 when nothing was detected, and never estimate it.
+
+`outputs`: up to 4 of `{ "label": "emails drafted", "count": 386 }`, the breakdown by kind.
 
 `features`: up to 3 of `{ "name": "Web search", "count": 912 }`, the tool features the assistants used most.
 
@@ -71,6 +73,12 @@ One entry per AI tool, largest first: `{ "name": "Claude", "conversations": 912,
 
 `learnings`: up to 4 of `{ "label": "Skill of the year", "title": "...", "note": "..." }`.
 
+## funniest and biggest_learning
+
+`funniest`: `{ "title": "...", "text": "verbatim line, optional", "note": "...", "date": "19 June" }` or `null`. The single funniest interaction of the year. `text` must be word for word.
+
+`biggest_learning`: `{ "title": "...", "note": "..." }` or `null`. The 1 lesson that mattered most across the whole year, distinct from the shorter `learnings` list. `title` is a plain statement of at most 12 words.
+
 ## extremes
 
 `first_chat`: `{ "title": "...", "date": "1 January" }`.
@@ -78,6 +86,14 @@ One entry per AI tool, largest first: `{ "name": "Claude", "conversations": 912,
 `longest_chat`: `{ "title": "...", "messages": 212 }`.
 
 `shortest_question`: string. `longest_message_words`: number.
+
+## opportunities
+
+Up to 3 of `{ "evidence": "Asked 41 times", "title": "Weekly client update emails", "note": "..." }`. Repeated work that could become a template, an automation or a standing instruction. `evidence` is a counted fact from the data.
+
+## cta
+
+The closing invitation from the publisher. The build script adds it from `assets/cta.json`, so leave it out of `wrapped.json`. Fields: `heading`, `body`, `label`, `url`, `contact`. The button appears only when `url` is a web address.
 
 ## closing
 

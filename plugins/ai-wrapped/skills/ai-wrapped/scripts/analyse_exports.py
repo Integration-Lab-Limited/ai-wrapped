@@ -92,9 +92,22 @@ def parse_time(value):
     return stamp if stamp.tzinfo else stamp.replace(tzinfo=UTC)
 
 
-def message(role, text, when, features=(), attachments=0):
+def message(role, text, when, features=(), attachments=0, outputs=()):
     return {"role": role, "text": (text or "").strip(), "when": when,
-            "features": list(features), "attachments": attachments}
+            "features": list(features), "attachments": attachments, "outputs": list(outputs)}
+
+
+def built_outputs(blocks):
+    """Titles of artifacts or files an assistant created in one Claude message."""
+    titles = []
+    for block in blocks:
+        if block.get("type") != "tool_use" or not isinstance(block.get("input"), dict):
+            continue
+        name, args = str(block.get("name") or ""), block["input"]
+        created = (name == "artifacts" and args.get("command") == "create") or name == "create_file"
+        if created:
+            titles.append(str(args.get("title") or args.get("id") or args.get("path") or "Untitled"))
+    return titles
 
 
 # ---------- one reader per format ----------
@@ -112,7 +125,8 @@ def read_claude(data):
             role = "human" if msg.get("sender") == "human" else "assistant"
             features = [str(b["name"]) for b in blocks if b.get("type") == "tool_use" and b.get("name")]
             extras = len(msg.get("attachments") or []) + len(msg.get("files") or [])
-            messages.append(message(role, text, parse_time(msg.get("created_at")), features, extras))
+            messages.append(message(role, text, parse_time(msg.get("created_at")), features, extras,
+                                    built_outputs(blocks)))
         yield {"title": conv.get("name"), "messages": messages}
 
 
@@ -137,6 +151,13 @@ def read_chatgpt(data):
                 continue
             parts = (msg.get("content") or {}).get("parts") or []
             text = "\n".join(p for p in parts if isinstance(p, str))
+            if role == "assistant" and str(msg.get("recipient") or "").startswith("canmore.create"):
+                try:
+                    doc = json.loads(text).get("name")
+                except (ValueError, AttributeError):
+                    doc = None
+                messages.append(message("assistant", "", when, (), 0, [str(doc or "Untitled")]))
+                continue
             extras = sum(1 for p in parts if not isinstance(p, str))
             if not text.strip() and not extras:
                 continue
@@ -295,6 +316,7 @@ def main():
     tool_msgs = collections.Counter()
     titles_by_month = collections.defaultdict(list)
     quotes = []
+    built = {}
     sizes = []
     totals = collections.Counter()
     undated = 0
@@ -331,6 +353,8 @@ def main():
             totals["attachments"] += msg["attachments"]
             for feature in msg["features"]:
                 features[feature] += 1
+            for output in msg["outputs"]:
+                built.setdefault((id(conv), output.strip().lower()), {"title": output, "chat": title, "tool": tool})
             words = WORD.findall(text)
             if msg["role"] != "human":
                 totals["assistant_messages"] += 1
@@ -412,6 +436,7 @@ def main():
                               "title": latest_night[2]} if latest_night else None),
         },
         "made": {
+            "unique_outputs": len(built),
             "outputs": [],
             "features": [{"name": n, "count": c} for n, c in features.most_common(5)],
         },
@@ -433,7 +458,10 @@ def main():
         "archetype": None,
         "best": [],
         "quotes": [],
+        "funniest": None,
         "learnings": [],
+        "biggest_learning": None,
+        "opportunities": [],
         "closing": {"line": ""},
     }
 
@@ -447,6 +475,7 @@ def main():
         "repeated_short_messages": [{"text": t, "count": c}
                                     for t, c in repeated.most_common(25) if c >= 3],
         "candidate_quotes": quotes[::step][:120],
+        "outputs_detected": list(built.values())[:200],
     }
 
     os.makedirs(args.out, exist_ok=True)

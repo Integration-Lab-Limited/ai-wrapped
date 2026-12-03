@@ -8,21 +8,25 @@ This is an independent project. It is not made or endorsed by Anthropic, OpenAI,
 
 ## What you get
 
-A single HTML file with up to 14 slides:
+A single HTML file with up to 18 slides:
 
 - Volume: conversations, messages, words typed and active days
 - The split between your AI tools
 - Month by month, with your busiest month and day
 - Your rhythm: peak day and hour, longest streak and latest night
 - Top topics and a breakout topic
-- What you made
+- Unique outputs built, by kind
 - Your style: opening words, please and thanks, and your most repeated instruction
 - Your AI persona
 - Best interactions, as awards
 - Top quotes
+- Funniest interaction
 - Lessons from the year
+- Your biggest learning across the year
 - Firsts and extremes
+- Repeated work worth turning into a system
 - A closing summary you can copy
+- An invitation from Integration Lab Services
 
 Open `examples/sample-story.html` in a browser to see it with invented sample data.
 
@@ -66,6 +70,10 @@ No export? Claude can build an estimate from the past chats it is able to search
 - Counts are computed by a script. Quotes are taken word for word from your own messages.
 - The story contains your chat titles and your own words. Look through it before you share it.
 - `.gitignore` excludes export files and generated stories, so a fork cannot commit them by accident.
+
+## About Integration Lab Services
+
+Integration Lab Services implements AI projects for organisations. AI Wrapped is free to use, and its last slide is an invitation to get in touch. Nothing from your data is sent to Integration Lab Services. The wording and link of that slide live in `plugins/ai-wrapped/skills/ai-wrapped/assets/cta.json`.
 
 ## Run the scripts yourself
 

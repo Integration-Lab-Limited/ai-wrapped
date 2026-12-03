@@ -72,17 +72,21 @@ Copy `wrapped.draft.json` to `wrapped.json`, then complete the sections that nee
 
 - `topics`: group the chat titles into 5 plain language topics. `share` is the percentage of titled chats in each group, as a whole number.
 - `breakout`: a topic that first appeared partway through the year and grew.
-- `made.outputs`: up to 4 counts of things made, only where the titles support them. Rename raw identifiers in `made.features` into plain names.
+- `made.unique_outputs` is counted by the analyser from files and artifacts it detects, listed in `outputs_detected`. Keep its number. If it is 0, leave it at 0.
+- `made.outputs`: up to 4 counts of things made by kind, grouped from `outputs_detected` or supported by the titles. Rename raw identifiers in `made.features` into plain names.
 - `style.repeated_instruction`: choose from `repeated_short_messages`, verbatim.
 - `archetype`: a persona name of 2 to 4 words, a description of at most 2 sentences, and the most common request type: Build, Write, Analyse, Fix, Learn or Plan.
 - `best`: 3 or 4 awards such as Biggest win, Longest saga and Fastest fix. Use real chat titles.
 - `quotes`: 2 or 3 lines from `candidate_quotes`, verbatim, each under 160 characters, with the date as context.
+- `funniest`: the single funniest interaction of the year, with a verbatim line where one exists. Choose something the user would be happy to share, and never humour at their expense.
 - `learnings`: 3 or 4 entries such as Skill of the year, Aha moment and Learned the hard way.
+- `biggest_learning`: the 1 lesson that mattered most across the whole year. Look for a change that shows up over months, such as how requests are framed in January compared with November, and state it in at most 12 words.
+- `opportunities`: up to 3 pieces of repeated work that could become a template, an automation or a standing instruction. Each needs a counted fact from the data as `evidence`, such as a repeated message count or a long chat. Leave the list empty when the data shows no repetition. Never write a generic suggestion.
 - `closing.line`: 1 short sign off of at most 5 words.
 
 Write all of this copy in plain statements. Avoid dashes, stock promotional words, lists of 3 and "not X but Y" phrasing.
 
-Before building, show the user the chosen quotes, awards and persona in chat and ask whether anything should be swapped or removed.
+Before building, show the user the chosen quotes, awards, funniest interaction, biggest learning and persona in chat and ask whether anything should be swapped or removed.
 
 ## Step 4: Build the story
 
@@ -98,6 +102,7 @@ The script fills `assets/story-template.html`. Do not hand edit the template for
 - Give 3 headline findings in chat, then stop. Do not narrate every slide.
 - Remind the user that the story contains their own words and chat titles, so they should look through it before sharing.
 - Offer one follow up: swapping quotes or awards.
+- The last slide is an invitation from Integration Lab Services, which publishes this plugin. The build script adds it from `assets/cta.json`. If the user asks, say so plainly, and say that nothing from their data is sent to Integration Lab Services. Do not add any sales message in chat.
 
 ## Troubleshooting
 

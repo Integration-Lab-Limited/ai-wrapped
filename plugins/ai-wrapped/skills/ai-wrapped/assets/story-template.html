@@ -28,59 +28,66 @@ body { background: var(--black); color: var(--black); font-family: var(--text); 
 .stage { height: 100%; display: grid; place-items: center; }
 .story {
   position: relative; height: 100%; max-height: 900px; aspect-ratio: 9 / 16; max-width: 100vw;
-  container-type: inline-size; overflow: hidden; background: var(--offwhite);
+  container-type: size; overflow: hidden; background: var(--offwhite);
 }
 @media (max-width: 520px), (max-height: 560px) {
   .story { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
 }
+.bars, .reel, .dock { --u: min(1cqw, .5625cqh); }
 .bars { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; gap: 4px; z-index: 4; pointer-events: none; color: var(--black); }
-.bars i { flex: 1; height: 3px; background: currentColor; opacity: .22; }
-.bars i.on { opacity: 1; }
+.bars i { flex: 1; height: 3px; background: color-mix(in srgb, currentColor 22%, transparent); }
+.bars i::after { content: ""; display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
+.bars i.on::after { transform: none; }
 .reel { height: 100%; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; cursor: pointer; }
-.reel::-webkit-scrollbar, .slide::-webkit-scrollbar { display: none; }
+.reel::-webkit-scrollbar, .body::-webkit-scrollbar { display: none; }
 
 .slide {
   --bg: var(--offwhite); --fg: var(--black); --dim: var(--text2); --rule: var(--ash); --strong: var(--black);
   position: relative; flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
-  background: var(--bg); color: var(--fg); overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
-  display: flex; flex-direction: column; gap: 24px; padding: 48px 6.2cqw 96px;
+  background: var(--bg); color: var(--fg); overflow: hidden;
+  display: flex; flex-direction: column; padding-bottom: 84px;
+}
+/* The body scrolls on its own, so content can never run under the dock. */
+.body {
+  flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
+  display: flex; flex-direction: column; gap: calc(5.5 * var(--u)); padding: 48px calc(6.2 * var(--u)) 0;
 }
 .slide.field { --bg: var(--signal); --dim: var(--black); --rule: var(--black); }
 .slide.dark { --bg: var(--black); --fg: var(--white); --dim: var(--ash); --rule: #3a3a37; --strong: var(--white); }
 .slide > * { position: relative; }
-.device { position: absolute !important; width: 78cqw; aspect-ratio: 1; right: -27cqw; top: -20cqw; pointer-events: none; }
+.device { position: absolute; width: calc(78 * var(--u)); aspect-ratio: 1; right: calc(-27 * var(--u)); top: calc(-20 * var(--u)); pointer-events: none; }
 .device svg, .lockup svg { display: block; width: 100%; height: 100%; }
-.field.low { padding-top: 62cqw; }
+.field.low .body { padding-top: calc(58 * var(--u)); gap: calc(4 * var(--u)); }
+.field.low .giant { font-size: calc(29 * var(--u)); }
 
 h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
-h2 { font-size: 9cqw; }
-h1, h2.xl { font-size: 14.5cqw; letter-spacing: -0.03em; line-height: 1; }
-.giant { font-family: var(--display); font-weight: 500; font-size: 33cqw; line-height: .86; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-.giant.long { font-size: 25cqw; }
-.lede { font-size: max(16px, 4.5cqw); line-height: 1.4; max-width: 32ch; }
-.small { font-size: max(14px, 3.5cqw); line-height: 1.45; color: var(--dim); }
+h2 { font-size: calc(9 * var(--u)); }
+h1, h2.xl { font-size: calc(14.5 * var(--u)); letter-spacing: -0.03em; line-height: 1; }
+.giant { font-family: var(--display); font-weight: 500; font-size: calc(33 * var(--u)); line-height: .86; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.giant.long { font-size: calc(25 * var(--u)); }
+.lede { font-size: max(16px, calc(4.5 * var(--u))); line-height: 1.4; max-width: 32ch; }
+.small { font-size: max(14px, calc(3.5 * var(--u))); line-height: 1.45; color: var(--dim); }
 .push { margin-top: auto; }
 
-.rows { border-top: 1px solid var(--strong); }
+.rows::before, .entries::before { content: ""; display: block; height: 1px; background: var(--strong); transform-origin: left; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-.row .k { font-size: max(14px, 3.6cqw); color: var(--dim); }
-.row .v { font-family: var(--display); font-weight: 500; font-size: 7cqw; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.row .k { font-size: max(14px, calc(3.6 * var(--u))); color: var(--dim); }
+.row .v { font-family: var(--display); font-weight: 500; font-size: calc(7 * var(--u)); letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
 .row .track { grid-column: 1 / -1; height: 6px; background: var(--rule); }
-.row .track i { display: block; height: 100%; background: var(--fg); }
-.row.rank { grid-template-columns: 8cqw minmax(0, 1fr) auto; }
-.row.rank .n { font-size: max(14px, 3.6cqw); color: var(--dim); font-variant-numeric: tabular-nums; }
-.row.rank .t { font-family: var(--display); font-weight: 500; font-size: 6cqw; letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
-.row.rank .v { font-size: max(14px, 3.6cqw); font-family: var(--text); letter-spacing: 0; }
+.row .track i { display: block; height: 100%; background: var(--fg); transform-origin: left; }
+.row.rank { grid-template-columns: calc(8 * var(--u)) minmax(0, 1fr) auto; }
+.row.rank .n { font-size: max(14px, calc(3.6 * var(--u))); color: var(--dim); font-variant-numeric: tabular-nums; }
+.row.rank .t { font-family: var(--display); font-weight: 500; font-size: calc(6 * var(--u)); letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.row.rank .v { font-size: max(14px, calc(3.6 * var(--u))); font-family: var(--text); letter-spacing: 0; }
 
-.entries { border-top: 1px solid var(--strong); }
 .entry { padding: 14px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 4px; }
-.entry .k, .entry .note { font-size: max(14px, 3.5cqw); line-height: 1.4; color: var(--dim); }
-.entry .t { font-family: var(--display); font-weight: 500; font-size: 6cqw; letter-spacing: -0.02em; line-height: 1.12; overflow-wrap: anywhere; }
-.dark .entry .t { font-size: 6.6cqw; line-height: 1.18; }
+.entry .k, .entry .note { font-size: max(14px, calc(3.5 * var(--u))); line-height: 1.4; color: var(--dim); }
+.entry .t { font-family: var(--display); font-weight: 500; font-size: calc(6 * var(--u)); letter-spacing: -0.02em; line-height: 1.12; overflow-wrap: anywhere; }
+.dark .entry .t { font-size: calc(6.6 * var(--u)); line-height: 1.18; }
 .dark .entry .k { color: var(--signal); }
 
-.chart { display: flex; align-items: flex-end; gap: 3px; height: 46cqw; border-bottom: 1px solid var(--strong); }
-.chart .bar { flex: 1; min-width: 0; min-height: 2px; background: var(--ash); }
+.chart { display: flex; align-items: flex-end; gap: 3px; height: calc(46 * var(--u)); border-bottom: 1px solid var(--strong); }
+.chart .bar { flex: 1; min-width: 0; min-height: 2px; background: var(--ash); transform-origin: bottom; }
 .chart .bar.peak { background: var(--signal); box-shadow: inset 0 0 0 1px var(--black); }
 .axis { display: flex; gap: 3px; margin-top: 6px; }
 .axis span { flex: 1; min-width: 0; font-size: 12px; color: var(--dim); white-space: nowrap; text-align: center; overflow: visible; }
@@ -89,7 +96,7 @@ h1, h2.xl { font-size: 14.5cqw; letter-spacing: -0.03em; line-height: 1; }
 .lockup { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 500; font-size: 18px; letter-spacing: -0.025em; line-height: 1; }
 .lockup i { width: 26px; height: 26px; display: block; }
 
-.dock { position: absolute; left: 6.2cqw; right: 6.2cqw; bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; z-index: 4; pointer-events: none; color: var(--black); }
+.dock { position: absolute; left: calc(6.2 * var(--u)); right: calc(6.2 * var(--u)); bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; z-index: 4; pointer-events: none; color: var(--black); }
 .dock .note { font-size: 14px; }
 .dock .btns { display: flex; pointer-events: auto; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -99,8 +106,48 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; }
 .action { position: relative; z-index: 3; border: 1px solid var(--black); background: var(--black); color: var(--white); padding: 12px 20px; font-weight: 500; font-size: 16px; }
 .action.quiet { background: transparent; color: var(--black); border-left: 0; }
+a.action { display: inline-block; text-decoration: none; }
+.dark .action { background: var(--white); color: var(--black); border-color: var(--white); }
 :focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
 .dark :focus-visible { outline-color: var(--white); }
+.quote { font-family: var(--display); font-weight: 500; font-size: calc(7 * var(--u)); letter-spacing: -0.02em; line-height: 1.16; overflow-wrap: anywhere; }
+
+/* Motion. Every slide is complete at rest. With motion allowed, a slide plays once each time it comes into view:
+   rules draw, rows wipe in along them, bars grow from the baseline, the mark locks together, quotes type out. */
+.slide.reveal { background: var(--offwhite); }
+.slide.reveal::before { content: ""; position: absolute; inset: 0; background: var(--signal); transform-origin: bottom; }
+.caret { display: inline-block; width: .45em; height: .9em; margin: 0 -.53em 0 .08em; background: var(--signal); vertical-align: -.08em; }
+.slide:not(.dark) .caret { background: var(--black); }
+.type .off { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .anim .slide:not(.played) [data-a], .anim .slide:not(.played) .type { visibility: hidden; }
+  .anim .slide:not(.played) .rows::before, .anim .slide:not(.played) .entries::before { transform: scaleX(0); }
+  .anim .slide:not(.played) .device path { opacity: 0; }
+  .anim .slide.reveal:not(.played)::before { transform: scaleY(0); }
+
+  .anim .slide.played [data-a] { animation: .7s cubic-bezier(.2, .7, .1, 1) var(--d, 0ms) both; }
+  .anim .slide.played [data-a="wipe"] { animation-name: wipe; }
+  .anim .slide.played [data-a="rise"] { animation-name: rise; animation-duration: .8s; }
+  .anim .slide.played [data-a="fade"] { animation-name: fade; animation-timing-function: linear; animation-duration: .4s; }
+  .anim .slide.played [data-a="grow"] { animation-name: grow; }
+  .anim .slide.played [data-a="fill"] { animation-name: draw; animation-delay: calc(var(--d, 0ms) + .25s); }
+  .anim .slide.played .chart .bar.peak { animation: grow .7s cubic-bezier(.2, .7, .1, 1) var(--d, 0ms) both, tint .3s linear calc(var(--d, 0ms) + .6s) both; }
+  .anim .slide.played .rows::before, .anim .slide.played .entries::before { animation: draw .6s cubic-bezier(.7, 0, .2, 1) var(--d, 0ms) both; }
+  .anim .slide.reveal.played::before { animation: up .6s cubic-bezier(.7, 0, .2, 1) both; }
+  .anim .slide.played .device .ma { animation: lock-a .9s cubic-bezier(.2, .8, .1, 1) .1s both; }
+  .anim .slide.played .device .mb { animation: lock-b .9s cubic-bezier(.2, .8, .1, 1) .1s both; }
+  .anim .bars i.now::after { animation: draw .4s ease-out both; }
+
+  @keyframes wipe { from { clip-path: inset(-20% 100% -20% -10%); } to { clip-path: inset(-20% -10% -20% -10%); } }
+  @keyframes rise { from { clip-path: inset(100% -10% -10% -10%); transform: translateY(14%); } to { clip-path: inset(-10% -10% -10% -10%); transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
+  @keyframes draw { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes up { from { transform: scaleY(0); } to { transform: none; } }
+  @keyframes tint { from { background: var(--ash); box-shadow: none; } to { background: var(--signal); box-shadow: inset 0 0 0 1px var(--black); } }
+  @keyframes lock-a { from { transform: translate(-34px, -34px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes lock-b { from { transform: translate(34px, 34px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
 </style>
 </head>
 <body>
@@ -124,7 +171,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   try { D = JSON.parse(document.getElementById('wrapped-data').textContent); } catch (e) { D = { meta: {} }; }
   var meta = D.meta || {};
   var MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-  var MARK = 'M10 10H60V28H28V60H10Z M90 90H40V72H72V40H90Z';
+  var MARK = ['M10 10H60V28H28V60H10Z', 'M90 90H40V72H72V40H90Z'];
 
   function el(tag, cls, kids) {
     var n = document.createElement(tag);
@@ -135,10 +182,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
     return n;
   }
   function mark() {
-    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('aria-hidden', 'true');
-    path.setAttribute('d', MARK); path.setAttribute('fill', '#0F0F0F'); svg.append(path);
+    MARK.forEach(function (d, i) {
+      var path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d); path.setAttribute('fill', 'currentColor'); path.setAttribute('class', i ? 'mb' : 'ma');
+      svg.append(path);
+    });
     return svg;
+  }
+  function typed(text, cls) {
+    var on = el('span', 'on', text), off = el('span', 'off'), t = el('div', (cls || 't') + ' type', [on, off]);
+    t.dataset.full = text; t._on = on; t._off = off;
+    return t;
   }
   function device() { return el('div', 'device', mark()); }
   function lockup() { return el('div', 'lockup', [el('i', '', mark()), 'Integration Lab']); }
@@ -149,12 +205,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
     return n;
   }
   function has(v) { return Array.isArray(v) ? v.length > 0 : (v !== null && v !== undefined && v !== '' && v !== 0); }
+  function count(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function hour(h) { return (h % 12 || 12) + ' ' + (h < 12 ? 'am' : 'pm'); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function row(label, value) { return el('div', 'row', [el('span', 'k', label), num(value, 'span', 'v')]); }
   function rows(items) { return el('div', 'rows', items); }
   function entry(label, title, note) {
-    return el('div', 'entry', [label && el('div', 'k', label), el('div', 't', title), note && el('div', 'note', note)]);
+    return el('div', 'entry', [label && el('div', 'k', label), title.nodeType ? title : el('div', 't', title), note && el('div', 'note', note)]);
   }
   function chart(values, labels, peak, sparse) {
     var max = Math.max.apply(null, values.concat([1]));
@@ -166,7 +223,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   }
 
   var slides = [];
-  function add(kind, kids) { slides.push(el('section', 'slide' + (kind ? ' ' + kind : ''), kids)); }
+  function add(kind, kids) { slides.push(el('section', 'slide' + (kind ? ' ' + kind : ''), el('div', 'body', kids))); }
   var since = meta.range_start || '1 January';
   var tools = meta.tools || [];
 
@@ -241,10 +298,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   }
 
   var K = D.made;
-  if (K && (has(K.outputs) || has(K.features))) {
+  if (K && (has(K.unique_outputs) || has(K.outputs) || has(K.features))) {
     var outs = (K.outputs || []).slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 4);
     add('', [
-      el('h2', '', has(outs) ? fmt(outs[0].count) + ' ' + outs[0].label + ', more than anything else you made.' : 'The features you used most.'),
+      has(K.unique_outputs) ? el('h2', '', ['You built ', num(K.unique_outputs), ' unique outputs.'])
+        : el('h2', '', has(outs) ? fmt(outs[0].count) + ' ' + outs[0].label + ', more than anything else you made.' : 'The features you used most.'),
       has(outs) && rows(outs.map(function (o) { return row(o.label.charAt(0).toUpperCase() + o.label.slice(1), o.count); })),
       has(K.features) && el('div', 'push'),
       has(K.features) && el('p', 'small', 'Most used features: ' + list(K.features.slice(0, 3).map(function (s) { return s.name + ' (' + fmt(s.count) + ')'; })) + '.')
@@ -268,7 +326,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
   var A = D.archetype;
   if (A && has(A.name)) {
-    add('field', [
+    add('field reveal', [
       el('p', 'small', 'Your AI persona'),
       el('h2', 'xl', A.name),
       el('p', 'lede', A.description || ''),
@@ -278,19 +336,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
   }
 
   if (has(D.best)) add('', [
-    el('h2', '', D.best.slice(0, 4).length + ' chats earned an award.'),
+    el('h2', '', count(D.best.slice(0, 4).length, 'chat', 'chats') + ' earned an award.'),
     el('div', 'entries', D.best.slice(0, 4).map(function (b) { return entry(b.award, b.title, b.note); }))
   ]);
 
   if (has(D.quotes)) add('dark', [
     el('div', 'entries', D.quotes.slice(0, 3).map(function (q) {
-      return entry([q.who || 'You', q.context ? ', ' + q.context : ''].join(''), '“' + q.text + '”');
+      return entry([q.who || 'You', q.context ? ', ' + q.context : ''].join(''), typed('“' + q.text + '”'));
     }))
   ]);
 
+  var F = D.funniest;
+  if (F && (has(F.title) || has(F.text))) add('', [
+    el('p', 'small', 'Funniest interaction' + (has(F.date) ? ', ' + F.date : '')),
+    has(F.title) && el('h2', '', F.title),
+    has(F.text) && typed('“' + F.text + '”', 'quote'),
+    has(F.note) && el('p', 'lede', F.note)
+  ]);
+
   if (has(D.learnings)) add('', [
-    el('h2', '', D.learnings.slice(0, 4).length + ' lessons from the year.'),
+    el('h2', '', count(D.learnings.slice(0, 4).length, 'lesson', 'lessons') + ' from the year.'),
     el('div', 'entries', D.learnings.slice(0, 4).map(function (l) { return entry(l.label, l.title, l.note); }))
+  ]);
+
+  var L = D.biggest_learning;
+  if (L && has(L.title)) add('field', [
+    el('p', 'small', 'Your biggest learning of ' + (meta.year || 'the year')),
+    el('h2', L.title.length > 34 ? '' : 'xl', L.title),
+    has(L.note) && el('p', 'lede', L.note)
   ]);
 
   var X = D.extremes;
@@ -304,16 +377,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
     ])
   ]);
 
+  if (has(D.opportunities)) add('', [
+    el('h2', '', count(D.opportunities.slice(0, 3).length, 'thing', 'things') + ' worth turning into a system.'),
+    el('div', 'entries', D.opportunities.slice(0, 3).map(function (o) { return entry(o.evidence, o.title, o.note); }))
+  ]);
+
   // Close
   var lines = ['AI Wrapped ' + (meta.year || '')];
   if (V && has(V.conversations)) lines.push(fmt(V.conversations) + ' conversations');
   if (V && has(V.active_days)) lines.push(fmt(V.active_days) + ' active days');
   if (has(D.topics)) lines.push('Top topic: ' + D.topics[0].label);
   if (A && has(A.name)) lines.push('Persona: ' + A.name);
+  if (K && has(K.unique_outputs)) lines.push(fmt(K.unique_outputs) + ' unique outputs built');
+  if (L && has(L.title)) lines.push('Biggest learning: ' + L.title);
   var copy = el('button', 'action', 'Copy summary'); copy.type = 'button';
   var replay = el('button', 'action quiet', 'Replay'); replay.type = 'button';
-  add('field low', [
-    device(),
+  add('field', [
     el('h2', 'xl', (D.closing && D.closing.line) || 'Same time next year.'),
     rows([
       V && has(V.conversations) && row('Conversations', V.conversations),
@@ -325,10 +404,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
     lockup()
   ]);
 
+  // Invitation from the publisher, set in assets/cta.json
+  var C = D.cta;
+  if (C && has(C.heading)) {
+    var link = null;
+    if (/^https?:\/\//.test(C.url || '')) {
+      link = el('a', 'action', C.label || 'Talk to Integration Lab');
+      link.href = C.url; link.target = '_blank'; link.rel = 'noopener';
+    }
+    add('dark', [
+      lockup(),
+      el('h2', '', C.heading),
+      has(C.body) && el('p', 'lede', C.body),
+      el('div', 'push'),
+      link && el('div', 'actions', link),
+      has(C.contact) && el('p', 'small', C.contact)
+    ]);
+  }
+
   // Mount and navigate
   var reel = document.getElementById('reel'), bars = document.getElementById('bars');
   var prev = document.getElementById('prev'), next = document.getElementById('next'), dock = document.getElementById('dock');
-  slides.forEach(function (s) { reel.append(s); bars.append(el('i')); });
+  slides.forEach(function (s) {
+    var base = s.classList.contains('reveal') ? 450 : 0, n = 0, dark = s.classList.contains('dark');
+    s.querySelectorAll('h1, h2, .giant, .lede, .small, .lockup, .actions, .axis, .rows, .entries, .row, .entry').forEach(function (node) {
+      var kind = node.matches('h1, h2') ? 'wipe' : node.matches('.giant') ? 'rise' : node.matches('.row') || (node.matches('.entry') && !dark) ? 'wipe'
+        : node.matches('.rows, .entries, .entry') ? '' : 'fade';
+      if (kind) node.dataset.a = kind;
+      node.style.setProperty('--d', (base + Math.min(n++, 12) * 70) + 'ms');
+    });
+    s.querySelectorAll('.dark .entry .k').forEach(function (node) { node.dataset.a = 'fade'; });
+    s.querySelectorAll('.chart .bar').forEach(function (node, i) { node.dataset.a = 'grow'; node.style.setProperty('--d', (base + 200 + i * 28) + 'ms'); });
+    s.querySelectorAll('.track i').forEach(function (node) { node.dataset.a = 'fill'; });
+    reel.append(s); bars.append(el('i'));
+  });
   document.getElementById('note').textContent = meta.sample ? 'Sample data' : (meta.estimated ? 'Estimate from a sample of chats' : '');
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var current = -1;
@@ -344,11 +453,46 @@ button { font: inherit; color: inherit; cursor: pointer; }
   function setActive(i) {
     if (i === current || i < 0 || i >= slides.length) return;
     current = i;
-    Array.prototype.forEach.call(bars.children, function (b, n) { b.classList.toggle('on', n <= i); });
+    Array.prototype.forEach.call(bars.children, function (b, n) { b.classList.toggle('on', n <= i); b.classList.toggle('now', n === i); });
     var fg = slides[i].classList.contains('dark') ? '#FFFFFF' : '#0F0F0F';
     bars.style.color = fg; dock.style.color = fg;
     prev.disabled = i === 0; next.disabled = i === slides.length - 1;
-    if (!calm) slides[i].querySelectorAll('[data-count]').forEach(countUp);
+  }
+  function play(s) {
+    if (s.classList.contains('played')) return;
+    var token = s._token = (s._token || 0) + 1;
+    var quotes = calm ? [] : Array.prototype.slice.call(s.querySelectorAll('.type'));
+    quotes.forEach(function (t) { t._on.textContent = ''; t._off.textContent = t.dataset.full; });
+    s.classList.add('played');
+    if (calm) return;
+    s.querySelectorAll('[data-count]').forEach(countUp);
+    var k = 0;
+    (function nextQuote() {
+      if (k >= quotes.length || s._token !== token) return;
+      var t = quotes[k++], full = t.dataset.full, caret = el('span', 'caret'), t0 = null;
+      t.insertBefore(caret, t._off);
+      requestAnimationFrame(function step(now) {
+        if (s._token !== token) { caret.remove(); return; }
+        if (t0 === null) t0 = now + 300;
+        var n = Math.max(0, Math.min(full.length, Math.floor((now - t0) / 24)));
+        t._on.textContent = full.slice(0, n); t._off.textContent = full.slice(n);
+        if (n < full.length) requestAnimationFrame(step); else { caret.remove(); nextQuote(); }
+      });
+    })();
+  }
+  function unplay(s) {
+    if (!s.classList.contains('played')) return;
+    s._token = (s._token || 0) + 1;
+    s.classList.remove('played');
+    s.querySelectorAll('.type').forEach(function (t) { t._on.textContent = t.dataset.full; t._off.textContent = ''; });
+  }
+  function watch() {
+    var w = reel.clientWidth || 1, x = reel.scrollLeft;
+    slides.forEach(function (s, i) {
+      var seen = 1 - Math.abs(x - i * w) / w;
+      if (seen >= 0.35) play(s); else if (seen <= 0.02) unplay(s);
+    });
+    setActive(Math.round(x / w));
   }
   function go(i) {
     i = Math.max(0, Math.min(slides.length - 1, i));
@@ -357,7 +501,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   var queued = false;
   reel.addEventListener('scroll', function () {
     if (queued) return; queued = true;
-    requestAnimationFrame(function () { queued = false; setActive(Math.round(reel.scrollLeft / reel.clientWidth)); });
+    requestAnimationFrame(function () { queued = false; watch(); });
   });
   reel.addEventListener('click', function (e) {
     if (e.target.closest('button, a')) return;
@@ -377,7 +521,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
     var fail = function () { copy.textContent = 'Copy not available'; };
     try { navigator.clipboard.writeText(lines.join('\n')).then(done, fail); } catch (err) { fail(); }
   });
-  setActive(0);
+  if (!calm) document.getElementById('story').classList.add('anim');
+  watch();
 })();
 </script>
 </body>

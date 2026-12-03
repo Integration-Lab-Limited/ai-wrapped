@@ -10,8 +10,9 @@ import os
 import sys
 
 PLACEHOLDER = "__WRAPPED_DATA__"
-TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "..", "assets", "story-template.html")
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
+TEMPLATE = os.path.join(ASSETS, "story-template.html")
+CTA = os.path.join(ASSETS, "cta.json")
 
 
 def main():
@@ -27,6 +28,11 @@ def main():
         sys.exit("wrapped.json must be an object with a 'meta' section.")
     if not data.get("volume") and not data.get("topics"):
         sys.exit("wrapped.json needs at least a 'volume' or 'topics' section.")
+
+    # The closing invitation from the publisher. Edit assets/cta.json to change it.
+    if "cta" not in data and os.path.exists(CTA):
+        with open(CTA, encoding="utf-8") as fh:
+            data["cta"] = json.load(fh)
 
     with open(args.template, encoding="utf-8") as fh:
         template = fh.read()
