@@ -19,7 +19,7 @@ SLIDES = ROOT / "landing/slides"
 STORY = ROOT / "examples/sample-story.html"
 FORM_URL = "https://tally.so/r/dbxKrA"
 # Picture name: slide number in the sample story, counted from 0.
-SHOTS = {"count": 1, "clock": 3, "topics": 5, "quotes": 8, "medals": 10, "persona": 11, "systems": 13}
+SHOTS = {"count": 1, "topics": 5, "quotes": 8, "persona": 11, "systems": 13}
 W, H = 360, 640
 
 

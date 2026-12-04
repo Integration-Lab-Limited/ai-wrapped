@@ -62,34 +62,28 @@ html, body { margin: 0; }
 .aiw .hero .go p { margin-top: 12px; font-size: 16px; }
 .aiw .hero figure { width: min(300px, 78vw); }
 .aiw .hero figure img, .aiw .slides img { border: 1px solid var(--black); }
-.aiw .hero figcaption { margin-top: 8px; font-size: 14px; color: var(--black); }
 
 .aiw section { padding: 72px 0; }
 .aiw section.rule .wrap > h2 { padding-top: 24px; border-top: 1px solid var(--black); }
 .aiw h2 + p { margin-top: 16px; }
 
-.aiw .slides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; margin-top: 40px; }
-.aiw .slides figcaption { margin-top: 12px; max-width: 30ch; color: var(--body); }
+.aiw .slides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; margin-top: 32px; }
+.aiw .slides figcaption { margin-top: 12px; font-weight: 500; color: var(--black); }
 .aiw .slides + p { margin-top: 24px; }
 
-.aiw ol.steps { list-style: none; counter-reset: step; margin-top: 32px; display: grid; gap: 0; max-width: 760px; }
-.aiw ol.steps li { counter-increment: step; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 16px; padding: 24px 0; border-bottom: 1px solid var(--ash); max-width: none; }
+.aiw ol.steps { list-style: none; counter-reset: step; margin-top: 24px; }
+.aiw ol.steps li { counter-increment: step; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 8px; padding: 16px 0; border-bottom: 1px solid var(--ash); }
 .aiw ol.steps li:first-child { border-top: 1px solid var(--ash); }
-.aiw ol.steps li::before { content: counter(step); font-family: var(--display); font-weight: 500; font-size: 32px; line-height: 1; color: var(--black); }
-.aiw ol.steps h3 + p { margin-top: 8px; }
+.aiw ol.steps li::before { content: counter(step); font-family: var(--display); font-weight: 500; font-size: 24px; line-height: 1.1; color: var(--black); }
 
 .aiw .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
-.aiw ul.plainlist { list-style: none; margin-top: 24px; display: grid; gap: 12px; }
-.aiw ul.plainlist li { padding-left: 20px; position: relative; }
-.aiw ul.plainlist li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--black); }
-.aiw dl { margin-top: 24px; }
-.aiw dt { font-family: var(--text); font-weight: 500; color: var(--black); margin-top: 20px; }
-.aiw dt:first-child { margin-top: 0; }
-
+.aiw ul.plainlist { list-style: none; margin-top: 24px; display: grid; gap: 0; }
+.aiw ul.plainlist li { padding: 16px 0 16px 20px; position: relative; border-bottom: 1px solid var(--ash); }
+.aiw ul.plainlist li:first-child { border-top: 1px solid var(--ash); }
+.aiw ul.plainlist li::before { content: ""; position: absolute; left: 0; top: calc(16px + .62em); width: 8px; height: 8px; background: var(--black); }
 .aiw .close { background: var(--black); color: var(--offwhite); padding: 72px 0 40px; }
 .aiw .close h2 { color: var(--offwhite); font-size: clamp(32px, 6vw, 40px); max-width: 18ch; }
 .aiw .close p { color: var(--offwhite); }
-.aiw .close h2 + p { max-width: 46ch; }
 .aiw .close .button { margin-top: 32px; }
 .aiw .close .foot { margin-top: 72px; padding-top: 24px; border-top: 1px solid #3a3a37; display: grid; gap: 16px; }
 .aiw .close .foot .lockup { color: var(--offwhite); }
@@ -123,15 +117,14 @@ html, body { margin: 0; }
       <div class="wrap">
         <div>
           <h1>Your year with AI, wrapped.</h1>
-          <p class="large">AI Wrapped turns your chats with Claude, ChatGPT, Gemini, Grok or Perplexity into a story of your year that you tap through.</p>
+          <p class="large">Your chats with Claude, ChatGPT, Gemini, Grok or Perplexity, turned into a story you tap through.</p>
           <div class="go">
             <a class="button" href="{{FORM_URL}}">Get AI Wrapped</a>
-            <p>Free. Fill in a short form and the steps arrive by email.</p>
+            <p>Free. The steps arrive by email.</p>
           </div>
         </div>
         <figure>
           <img src="{{slide:count}}" width="720" height="1280" alt="A sample AI Wrapped slide. It reads 1,284 conversations with AI since 1 January, with 19,642 messages exchanged, 412,380 words typed and 301 active days.">
-          <figcaption>A slide from the sample story.</figcaption>
         </figure>
       </div>
     </div>
@@ -139,54 +132,33 @@ html, body { margin: 0; }
     <section id="sample">
       <div class="wrap">
         <h2>What your story shows</h2>
-        <p class="large">Up to 16 slides, each with 1 finding from your own chats and a picture drawn by 4,200 moving pixels. Every slide can be saved as an image for Instagram, Facebook or LinkedIn stories.</p>
         <div class="slides">
-          <figure><img src="{{slide:clock}}" width="720" height="1280" alt="Sample slide: You were most active on Wednesdays at 10 am, shown on a 24 hour clock face."><figcaption>When in the day you talk to AI, on a 24 hour clock.</figcaption></figure>
-          <figure><img src="{{slide:topics}}" width="720" height="1280" alt="Sample slide: Client projects led your year, with 5 topics shown as files in a drawer."><figcaption>What you talked about most, as files in a drawer.</figcaption></figure>
-          <figure><img src="{{slide:quotes}}" width="720" height="1280" alt="Sample slide on a black background with 2 quotes from the user's own messages."><figcaption>Your best lines, word for word.</figcaption></figure>
-          <figure><img src="{{slide:medals}}" width="720" height="1280" alt="Sample slide: 3 chats earned a medal, for biggest win, longest saga and fastest fix."><figcaption>Your 3 best chats, each with a medal.</figcaption></figure>
-          <figure><img src="{{slide:persona}}" width="720" height="1280" alt="Sample slide on a blue background: Your AI persona, The Systems Builder."><figcaption>Your AI persona, named from how you work.</figcaption></figure>
-          <figure><img src="{{slide:systems}}" width="720" height="1280" alt="Sample slide: 3 things worth turning into a system, each with a counted fact from the chats."><figcaption>The repeated work that is worth turning into a system.</figcaption></figure>
+          <figure><img src="{{slide:topics}}" width="720" height="1280" alt="Sample slide: Client projects led your year, with 5 topics shown as files in a drawer."><figcaption>What you talked about</figcaption></figure>
+          <figure><img src="{{slide:quotes}}" width="720" height="1280" alt="Sample slide on a black background with 2 quotes from the user's own messages."><figcaption>Your best lines</figcaption></figure>
+          <figure><img src="{{slide:persona}}" width="720" height="1280" alt="Sample slide on a blue background: Your AI persona, The Systems Builder."><figcaption>Your AI persona</figcaption></figure>
+          <figure><img src="{{slide:systems}}" width="720" height="1280" alt="Sample slide: 3 things worth turning into a system, each with a counted fact from the chats."><figcaption>What to turn into a system</figcaption></figure>
         </div>
-        <p class="small">These slides use invented sample data.</p>
-      </div>
-    </section>
-
-    <section class="rule" style="padding-top:0">
-      <div class="wrap">
-        <h2>How it works</h2>
-        <ol class="steps">
-          <li><div><h3>Fill in the form</h3><p>It asks for your first name, your email address and which AI tools you use. The steps arrive by email.</p></div></li>
-          <li><div><h3>Download your data</h3><p>Each AI tool has a data export in its settings. Some send the file within minutes and others take longer.</p></div></li>
-          <li><div><h3>Build your story</h3><p>In Claude, the free AI Wrapped plugin reads your export and builds the full story. With any other AI tool, a web page builds the counted slides in your browser.</p></div></li>
-        </ol>
+        <p class="small">Up to 16 slides. These 4 use invented sample data.</p>
       </div>
     </section>
 
     <section class="rule" style="padding-top:0">
       <div class="wrap two">
         <div>
-          <h2>Your chats stay with you</h2>
-          <ul class="plainlist">
-            <li>Your export is read inside your own Claude session or your own browser. It is not uploaded.</li>
-            <li>Nothing from your chats is sent to Integration Lab.</li>
-            <li>Every number in your story is counted from your data. None is estimated.</li>
-            <li>Quotes are your own words, copied exactly.</li>
-            <li>Health, money, legal and other personal matters are left out unless you ask for them.</li>
-          </ul>
+          <h2>How it works</h2>
+          <ol class="steps">
+            <li>Fill in the form. The steps arrive by email.</li>
+            <li>Download your data from each AI tool's settings.</li>
+            <li>Build your story. Claude gives the full story. Any other tool gives the counted slides, in your browser.</li>
+          </ol>
         </div>
         <div>
-          <h2>Good to know</h2>
-          <dl>
-            <dt>Cost</dt>
-            <dd>AI Wrapped is free. The last slide of your story is an invitation from Integration Lab.</dd>
-            <dt>Without Claude</dt>
-            <dd>The web page works with exports from any of the 5 tools. It gives the counted slides: how much you talked, when, which tools and how you write. The topics, persona, quotes and medals need Claude, because an AI has to read the chats.</dd>
-            <dt>The period</dt>
-            <dd>Your story covers 1 January to the day you build it. An export only holds chats that still exist, so deleted chats are not counted.</dd>
-            <dt>The form</dt>
-            <dd>Your details are used to send the steps. Other emails from Integration Lab are sent only if you tick the box for them.</dd>
-          </dl>
+          <h2>Your chats stay with you</h2>
+          <ul class="plainlist">
+            <li>Your export is read in your own Claude session or browser. It is not uploaded.</li>
+            <li>Every number is counted from your data.</li>
+            <li>It is free. The last slide is an invitation from Integration Lab.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -195,11 +167,10 @@ html, body { margin: 0; }
   <footer class="close">
     <div class="wrap">
       <h2>See what your year with AI looked like.</h2>
-      <p class="large">Integration Lab implements AI projects for organisations. AI Wrapped is a free look at what 1 person did with AI in a year.</p>
       <a class="button light" href="{{FORM_URL}}">Get AI Wrapped</a>
       <div class="foot">
         <span class="lockup"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 10H60V28H28V60H10Z"/><path d="M90 90H40V72H72V40H90Z"/></svg><span>Integration Lab</span></span>
-        <p>Integration Lab Services Limited, trading as Integration Lab. AI Wrapped is an independent project. It is not made or endorsed by Anthropic, OpenAI, Google, Microsoft or Spotify.</p>
+        <p>Integration Lab Services Limited, trading as Integration Lab, implements AI projects for organisations. AI Wrapped is an independent project. It is not made or endorsed by Anthropic, OpenAI, Google, Microsoft or Spotify.</p>
       </div>
     </div>
   </footer>
