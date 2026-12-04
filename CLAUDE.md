@@ -24,6 +24,9 @@ index.html                               the web page for people who do not use 
 web/analyse.js                           JavaScript port of analyse_exports.py, same output, runs in the browser
 web/unzip.js                             reads the JSON files inside a .zip in the browser, no libraries
 web/app.js                               page behaviour: read files, count, fill the story template, show and download
+landing/landing.src.html                 source of the landing page
+landing/index.html                       the built landing page: 1 self contained file for Charlotte's own website
+landing/slides/                          pictures of sample slides used on the landing page (invented data)
 .nojekyll                                tells GitHub Pages to serve the files as they are
 examples/sample-wrapped.json             invented sample data
 examples/sample-story.html               the sample built into a story (rebuild after template changes)
@@ -49,6 +52,16 @@ Added for people who do not use Claude. `index.html` reads the chosen exports in
 - Files are parsed on the main thread. A very large export may fail in the browser; the page says so and points to the plugin.
 - The page will be live at https://integration-lab-limited.github.io/ai-wrapped/ once the repository is public and GitHub Pages is switched on (Settings, Pages, deploy from branch `main`, folder `/`). Until then that address does not exist.
 
+## The landing page
+
+`landing/index.html` is the page people arrive at from Charlotte's promotion. She chose (by card, 4 Dec 2026) that it is a single file for her own website, not part of GitHub Pages, and that its main button goes to the Tally form first. It follows the Integration Lab brand kit: off white top bar, signal blue hero with the cropped mark on wide screens, black buttons, square corners, no gradients or shadows.
+
+- Edit `landing/landing.src.html`, then run `python3 dev/build_landing.py`. Add `--capture` after any story template change, to retake the slide pictures from the sample story. View the result before saying it works.
+- The form link is `FORM_URL` in `dev/build_landing.py` (`https://tally.so/r/dbxKrA`). It does not work until the Tally form is published.
+- All styles are scoped to `.aiw`, so the body of the page can be pasted into a code block on another site with its style block and font links.
+- Every claim on the page comes from the README or `SKILL.md`. Do not add prices, timings, customer numbers or results that are not counted.
+- The page says the steps arrive by email and that a web page serves people without Claude. Both depend on open tasks 1 and 2.
+
 ## The story template
 
 One file, no build step, no libraries. Key parts, in order:
@@ -72,6 +85,7 @@ python3 $S/analyse_exports.py dev/fixtures/* --tz Pacific/Auckland --year 2026 -
 python3 $S/build_story.py examples/sample-wrapped.json --out examples/sample-story.html
 python3 dev/check_story.py examples/sample-story.html   # needs playwright, pillow and a Chrome binary
 claude plugin validate . && claude plugin validate plugins/ai-wrapped
+python3 dev/build_landing.py                            # rebuild landing/index.html (add --capture to retake the slide pictures)
 node dev/check_parity.js                                # web analyser against the Python one, must print "identical" twice
 python3 dev/check_web.py                                # the web page in a browser, same needs as check_story.py
 ```
@@ -93,7 +107,7 @@ Short screens: below 620px high the template trims the fixed space above the wor
 ## Open tasks
 
 1. The repository exists at `Integration-Lab-Limited/ai-wrapped` and is private. Charlotte switches it to public herself, then GitHub Pages needs switching on for the web page. The README and the Tally email already point there.
-2. Tally form "Get your AI Wrapped" (form id `dbxKrA`, edit link https://tally.so/forms/dbxKrA/edit, in the CPC workspace because there is no Integration Lab workspace) is built as an unpublished draft: first name, email, AI tools used, optional marketing tick box, a thank you page, brand styling, and a respondent email with the install steps. Charlotte needs to review and publish it. Still to add: the Integration Lab logo (needs a public image link), a reply to address for the email, and a check that the install wording for the Claude apps is right.
+2. Tally form "Get your AI Wrapped" (form id `dbxKrA`, edit link https://tally.so/forms/dbxKrA/edit, in the CPC workspace because there is no Integration Lab workspace) is built as an unpublished draft: first name, email, AI tools used, optional marketing tick box, a thank you page, brand styling, and a respondent email with the install steps. Charlotte needs to review and publish it. The landing page's buttons point at it, so they do nothing useful until it is published. The respondent email also needs the link to the web page for people who do not use Claude. Still to add: the Integration Lab logo (needs a public image link), a reply to address for the email, and a check that the install wording for the Claude apps is right.
 3. The last slide needs a destination. Charlotte wants people to fill in a form from the last slide, where the fuller lead details are collected. Build that second Tally form, then put its link in `assets/cta.json` (`url`) and rebuild the sample.
 4. Test every reader against real exports, starting with Charlotte's own Claude export, and build her real Wrapped.
 5. Check performance and the share button on a real iPhone. If the pixels stutter, lower `COUNT` in the template.
