@@ -12,9 +12,21 @@ This is an independent project. It is not made or endorsed by Anthropic, OpenAI,
 2. Download your data from each AI tool you use. Each tool offers this in its settings.
 3. Start a chat, attach the files, and say: **Make my AI Wrapped.**
 
+## Two ways to use it
+
+| | Web page | Claude plugin |
+| --- | --- | --- |
+| Who it is for | Anyone, with any AI tool | People who use Claude |
+| What you need | A browser and your export files | Claude, the plugin and your export files |
+| Counted slides: volume, calendar, clock, tools, outputs, writing style | Yes | Yes |
+| Judged slides: topics, persona, best lines, funniest moment, awards, learnings, systems | No | Yes |
+| Where your data goes | Stays in your browser | Stays in your Claude session |
+
+The web page is at https://integration-lab-limited.github.io/ai-wrapped/. Choose your export files, check the counts, and open your story. It cannot produce the judged slides, because those need an AI to read the chats.
+
 ## What you get
 
-A single HTML file with up to 16 slides. Each slide has 1 purpose and its own animated picture:
+A single HTML file with up to 16 slides from the plugin, or the counted slides from the web page. Each slide has 1 purpose and its own animated picture:
 
 - How much you talked: your conversation total, with the other counts arriving as chat bubbles
 - When in the year: 12 calendar pages, with your busiest month marked
@@ -76,7 +88,8 @@ No export? Claude can build an estimate from the past chats it is able to search
 
 ## Privacy
 
-- The analysis runs inside your own session. The scripts make no network requests.
+- The analysis runs inside your own session, or inside your own browser on the web page. The scripts make no network requests, and the web page uploads nothing: its content security policy only lets it load its own files.
+- The story and the web page load 2 typefaces from Google Fonts. That request carries no data from your chats.
 - Counts are computed by a script. Quotes are taken word for word from your own messages.
 - The story contains your chat titles and your own words. Look through it before you share it.
 - `.gitignore` excludes export files and generated stories, so a fork cannot commit them by accident.
@@ -108,6 +121,11 @@ plugins/ai-wrapped/                 the plugin
     scripts/build_story.py          fills the story template
     assets/story-template.html      the story page, in the Integration Lab style
     references/data-schema.md       wrapped.json and generic export reference
+index.html                          the web page, served by GitHub Pages
+web/
+  analyse.js                        the analyser again, in JavaScript, for the browser
+  unzip.js                          reads .zip exports in the browser
+  app.js                            the page's behaviour
 examples/                           invented sample data and story
 ```
 

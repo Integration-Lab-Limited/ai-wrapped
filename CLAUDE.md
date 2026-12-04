@@ -20,6 +20,11 @@ plugins/ai-wrapped/skills/ai-wrapped/
   assets/story-template.html             the whole story: CSS, slide builders, pixel engine, PNG export
   assets/cta.json                        wording and link of the last slide
   references/data-schema.md              wrapped.json schema and the generic export format
+index.html                               the web page for people who do not use Claude (GitHub Pages serves the repository root)
+web/analyse.js                           JavaScript port of analyse_exports.py, same output, runs in the browser
+web/unzip.js                             reads the JSON files inside a .zip in the browser, no libraries
+web/app.js                               page behaviour: read files, count, fill the story template, show and download
+.nojekyll                                tells GitHub Pages to serve the files as they are
 examples/sample-wrapped.json             invented sample data
 examples/sample-story.html               the sample built into a story (rebuild after template changes)
 dev/                                     test fixtures and the story checker, not part of the plugin
@@ -33,6 +38,16 @@ plugins/ai-wrapped/.claude-plugin/icon.png   plugin icon, the Integration Lab ma
 3. `build_story.py` writes one self contained HTML file.
 
 Rules that must hold: every number is counted, never estimated; quotes are verbatim; nothing leaves the user's session; sensitive topics stay out unless the user asks.
+
+## The web page
+
+Added for people who do not use Claude. `index.html` reads the chosen exports in the browser, counts them with `web/analyse.js`, fetches the same `assets/story-template.html` and `assets/cta.json` the plugin uses, and shows the story in a frame with a download button. It produces the counted slides only (9 with the fixtures): no topics, persona, quotes, funniest, awards, learnings or opportunities, because nothing reads the chats for meaning.
+
+- `web/analyse.js` must give the same output as `analyse_exports.py`. Change both together and run `node dev/check_parity.js`.
+- The page has a content security policy that only allows its own files and the Google Fonts typefaces. Do not add analytics, trackers or any other host: the privacy promise on the page depends on it.
+- Raw feature identifiers from exports are given plain names in `web/app.js` (`FEATURES`), because no assistant is there to rename them.
+- Files are parsed on the main thread. A very large export may fail in the browser; the page says so and points to the plugin.
+- The page will be live at https://integration-lab-limited.github.io/ai-wrapped/ once the repository is public and GitHub Pages is switched on (Settings, Pages, deploy from branch `main`, folder `/`). Until then that address does not exist.
 
 ## The story template
 
@@ -57,6 +72,8 @@ python3 $S/analyse_exports.py dev/fixtures/* --tz Pacific/Auckland --year 2026 -
 python3 $S/build_story.py examples/sample-wrapped.json --out examples/sample-story.html
 python3 dev/check_story.py examples/sample-story.html   # needs playwright, pillow and a Chrome binary
 claude plugin validate . && claude plugin validate plugins/ai-wrapped
+node dev/check_parity.js                                # web analyser against the Python one, must print "identical" twice
+python3 dev/check_web.py                                # the web page in a browser, same needs as check_story.py
 ```
 
 - `dev/fixtures/` holds invented exports shaped like each tool's real export (Claude zip, ChatGPT, Gemini Takeout, Grok, and 3 Perplexity shapes). With `--year 2026 --until 2026-11-30` the analyser should report 340 conversations and 2,396 messages across 5 tools. The fixtures hold messages dated up to 9 December 2026, so without `--until` the totals depend on the day the command is run.
@@ -64,15 +81,18 @@ claude plugin validate . && claude plugin validate plugins/ai-wrapped
 
 Short screens: below 620px high the template trims the fixed space above the words and around the dock, so every slide fits at 360 by 560 and 320 by 568. Saved images keep the full spacing. A picture left with less than 48px of room is hidden (`room()` in the template), which removes the gear on the opportunities slide at those sizes, and its pixels leave by the top edge. A phone held on its side shows a note asking for it to be turned upright, because the story is built for portrait.
 
+- `dev/check_web.py` serves the repository locally, chooses every fixture on the page, and checks the counts against the Python analyser, that no request goes to another host, that the story opens and that its share button gives a 1080 by 1920 PNG. It writes screenshots to `/tmp/web-check`. Look at them.
+
 ## What has and has not been verified
 
 - All 5 export readers have been run only on synthetic files shaped like the real exports. None has been run on a real export. Grok and Perplexity formats are undocumented and came from third party write ups.
 - The story has been checked in desktop Chrome only, as still frames. Animation feel, frame rate on phones, and the share sheet on iOS are unverified.
+- The web page has been checked in headless desktop Chrome only, on the fixtures. It has not been tried on a phone, in Safari or Firefox, on a real export, or on a large one.
 - The unique outputs count detects created artifacts in Claude exports and canvas documents in ChatGPT exports. Untested on real data.
 
 ## Open tasks
 
-1. Publish the repository at `Integration-Lab-Limited/ai-wrapped` (public). The README and the Tally email already point there.
+1. The repository exists at `Integration-Lab-Limited/ai-wrapped` and is private. Charlotte switches it to public herself, then GitHub Pages needs switching on for the web page. The README and the Tally email already point there.
 2. Tally form "Get your AI Wrapped" (form id `dbxKrA`, edit link https://tally.so/forms/dbxKrA/edit, in the CPC workspace because there is no Integration Lab workspace) is built as an unpublished draft: first name, email, AI tools used, optional marketing tick box, a thank you page, brand styling, and a respondent email with the install steps. Charlotte needs to review and publish it. Still to add: the Integration Lab logo (needs a public image link), a reply to address for the email, and a check that the install wording for the Claude apps is right.
 3. The last slide needs a destination. Charlotte wants people to fill in a form from the last slide, where the fuller lead details are collected. Build that second Tally form, then put its link in `assets/cta.json` (`url`) and rebuild the sample.
 4. Test every reader against real exports, starting with Charlotte's own Claude export, and build her real Wrapped.
